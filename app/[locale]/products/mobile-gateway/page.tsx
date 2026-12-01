@@ -10,7 +10,8 @@ import { SITE_URL } from '@/lib/site';
 // the Locate Node card follows the store (linked while its page exists), like the navigation
 export const revalidate = 300;
 
-export function generateMetadata({ params }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) return {};
   const t = mobileGatewayStrings(params.locale);
   const meta = pageMeta(params.locale, MOBILE_GATEWAY_PATH, t.meta, true);
@@ -19,7 +20,8 @@ export function generateMetadata({ params }: { params: { locale: string } }) {
 }
 
 /** /products/mobile-gateway: the launch page. Truthful structured data only: no price, offer, rating, date or identifier. */
-export default async function Page({ params }: { params: { locale: string } }) {
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale;
   const t = mobileGatewayStrings(locale);

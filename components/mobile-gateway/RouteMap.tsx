@@ -40,7 +40,7 @@ function useRoutePoints() {
 }
 
 function MapArt({ id, p, len, pathRef, at, events, from, to, small = false }: {
-  id: string; p: number; len: number; pathRef: React.RefObject<SVGPathElement>; at: (t: number) => { x: number; y: number } | null; events: boolean[]; from: string; to: string; small?: boolean;
+  id: string; p: number; len: number; pathRef: React.RefObject<SVGPathElement | null>; at: (t: number) => { x: number; y: number } | null; events: boolean[]; from: string; to: string; small?: boolean;
 }) {
   const truck = at(p);
   return (

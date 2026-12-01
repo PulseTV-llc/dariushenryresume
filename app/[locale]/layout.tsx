@@ -22,13 +22,16 @@ const thai = Noto_Sans_Thai({ subsets: ['thai'], display: 'swap', variable: '--f
 // are refused below; the fixed [slug] pages set dynamicParams = false themselves.
 export const generateStaticParams = () => LOCALES.map((locale) => ({ locale }));
 
-export function generateMetadata({ params }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   return isLocale(params.locale) ? baseMetadata(params.locale) : {};
 }
 
 export const viewport = { themeColor: '#f3f6fc', colorScheme: 'light', width: 'device-width', initialScale: 1 };
 
-export default async function LocaleLayout({ children, params }: { children: React.ReactNode; params: { locale: string } }) {
+export default async function LocaleLayout(props: { children: React.ReactNode; params: Promise<{ locale: string }> }) {
+  const { children } = props;
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale;
   const c = getContent(locale);

@@ -7,11 +7,13 @@ import { storeStrings } from '@/lib/store/strings';
 
 export const dynamic = 'force-dynamic';   // reads whether checkout is configured at request time
 
-export function generateMetadata({ params }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   return isLocale(params.locale) ? { title: storeStrings(params.locale).cartTitle, robots: { index: false, follow: false } } : {};
 }
 
-export default function CartPage({ params }: { params: { locale: string } }) {
+export default async function CartPage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const t = storeStrings(params.locale);
   return (

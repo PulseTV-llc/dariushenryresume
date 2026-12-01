@@ -11,14 +11,12 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  // Enable SWC minification for better performance
-  swcMinify: true,
+  // Keep headless-chromium packages out of the webpack bundle so the
+  // serverless PDF route (/api/quote-pdf) loads Chromium's binary correctly.
+  serverExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
   // Optimize output for Vercel
   experimental: {
     optimizePackageImports: ['lucide-react', 'framer-motion'],
-    // Keep headless-chromium packages out of the webpack bundle so the
-    // serverless PDF route (/api/quote-pdf) loads Chromium's binary correctly.
-    serverComponentsExternalPackages: ['@sparticuz/chromium', 'puppeteer-core'],
   },
   // NO 'output: standalone' - This breaks Vercel routing!
 

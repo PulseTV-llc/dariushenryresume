@@ -20,12 +20,14 @@ function resolve(locale: Locale, slug: string) {
   return null;
 }
 
-export function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata(props: { params: Promise<Params> }) {
+  const params = await props.params;
   const r = isLocale(params.locale) ? resolve(params.locale, params.slug) : null;
   return r && isLocale(params.locale) ? pageMeta(params.locale, `/solutions/${params.slug}`, r.page.meta) : {};
 }
 
-export default function SolutionPage({ params }: { params: Params }) {
+export default async function SolutionPage(props: { params: Promise<Params> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const r = resolve(params.locale, params.slug);
   if (!r) notFound();

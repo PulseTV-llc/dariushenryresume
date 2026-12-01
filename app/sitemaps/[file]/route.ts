@@ -9,7 +9,8 @@ export const revalidate = 3600;
 export const generateStaticParams = () => sitemapLocales(INDEX_MACHINE_DRAFTS).map((l) => ({ file: `${l}.xml` }));
 
 /** /sitemaps/<locale>.xml: every page in that language, each with its hreflang alternates. */
-export async function GET(_req: Request, { params }: { params: { file: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ file: string }> }) {
+  const params = await props.params;
   const locale = params.file.replace(/\.xml$/, '');
   const locales = sitemapLocales(INDEX_MACHINE_DRAFTS);
   if (!params.file.endsWith('.xml') || !isLocale(locale) || !locales.includes(locale)) return new Response('Not found', { status: 404 });

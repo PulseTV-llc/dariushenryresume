@@ -23,7 +23,8 @@ export const dynamicParams = true;
 export const revalidate = 300;
 export const generateStaticParams = () => [];
 
-export async function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata(props: { params: Promise<Params> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) return {};
   const p = await getProduct(params.slug);
   if (!p) return {};
@@ -41,7 +42,8 @@ export async function generateMetadata({ params }: { params: Params }) {
   };
 }
 
-export default async function ProductPage({ params }: { params: Params }) {
+export default async function ProductPage(props: { params: Promise<Params> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale;
   const p = await getProduct(params.slug);

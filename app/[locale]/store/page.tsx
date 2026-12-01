@@ -17,7 +17,8 @@ import { ArrowRight } from 'lucide-react';
 
 export const revalidate = 300;
 
-export async function generateMetadata({ params }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) return {};
   const t = storeStrings(params.locale);
   const meta = pageMeta(params.locale, '/store', { title: t.title, description: t.metaDescription });
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: { params: { locale: string } 
   return (await getCatalog()).products.length ? meta : { ...meta, robots: { index: false, follow: true } };
 }
 
-export default async function StorePage({ params }: { params: { locale: string } }) {
+export default async function StorePage(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const locale = params.locale;
   const t = storeStrings(locale);

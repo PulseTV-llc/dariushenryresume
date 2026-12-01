@@ -12,12 +12,14 @@ export const dynamicParams = false;
 // the Mobile Gateway has its own page (app/[locale]/products/mobile-gateway), so it is not generated here
 export const generateStaticParams = () => PRODUCTS.filter((p) => p.slug !== 'mobile-gateway').map((p) => ({ slug: p.slug }));
 
-export function generateMetadata({ params }: { params: Params }) {
+export async function generateMetadata(props: { params: Promise<Params> }) {
+  const params = await props.params;
   if (!isLocale(params.locale) || !isProduct(params.slug)) return {};
   return pageMeta(params.locale, productHref(params.slug), getContent(params.locale).products[params.slug].meta);
 }
 
-export default function ProductPage({ params }: { params: Params }) {
+export default async function ProductPage(props: { params: Promise<Params> }) {
+  const params = await props.params;
   if (!isLocale(params.locale) || !isProduct(params.slug)) notFound();
   const c = getContent(params.locale);
   return <PageView locale={params.locale} c={c} page={c.products[params.slug]} placement={params.slug} />;

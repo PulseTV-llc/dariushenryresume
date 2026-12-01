@@ -13,7 +13,8 @@ import { localePath } from '@/lib/i18n/config';
 // The product (status, price, photos) comes from the store, so the page follows it: refreshed when the admin saves.
 export const revalidate = 300;
 
-export async function generateMetadata({ params }: { params: { locale: string } }) {
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) return {};
   const product = await getProduct(LOCATE_NODE_SLUG);
   if (!product) return {};
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: { params: { locale: string } 
 }
 
 /** /locate-node: exists only while the product is public in the store (on sale or coming soon). */
-export default async function Page({ params }: { params: { locale: string } }) {
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  const params = await props.params;
   if (!isLocale(params.locale)) notFound();
   const product = await getProduct(LOCATE_NODE_SLUG);
   if (!product) notFound();
