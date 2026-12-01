@@ -3,6 +3,7 @@
  * Pure: no I/O. The database (public.marketing_consulting_submit) checks everything again.
  */
 import { cleanEmail } from '@/lib/store/waitlist';
+import { CALL_HOURS, CONSULTATION_MINUTES } from './config';
 
 /** Bump when the privacy notice changes in a way that matters; stored with every request. */
 export const PRIVACY_VERSION = '2026-12-01';
@@ -187,6 +188,40 @@ export function validateConsultation(input: Record<string, unknown>, now = new D
       attribution: cleanAttribution(input.attribution),
     },
   };
+}
+
+const inZone = (at: number, timeZone: string) => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+  }).formatToParts(new Date(at)).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, time: `${p.hour}:${p.minute}` };
+};
+const clock = (hhmm: string) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+
+/**
+ * The call times we can offer on `date` (a calendar date in `zone`), as local times there. Worked out for that date, so
+ * daylight saving is right even where the zone does not follow it (Arizona, Hawaii). Far from the US, one local date
+ * can overlap two Eastern dates, so the days on either side are checked too.
+ */
+export function callSlots(date: string, zone: string): { value: string; label: string }[] {
+  if (!isDate(date) || !isTimeZone(zone)) return [];
+  const slots: { value: string; label: string }[] = [];
+  for (const day of [-1, 0, 1]) {
+    const et = new Date(Date.parse(`${date}T00:00:00Z`) + day * 86400_000).toISOString().slice(0, 10);
+    for (let min = CALL_HOURS.start * 60; min + CONSULTATION_MINUTES <= CALL_HOURS.end * 60; min += 30) {
+      const time = `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+      // Eastern Time is 4 or 5 hours behind UTC: use whichever one gives this clock time on this date.
+      const at = [4, 5].map((h) => Date.parse(`${et}T${time}:00Z`) + h * 3600_000)
+        .find((t) => { const l = inZone(t, CALL_HOURS.zone); return l.date === et && l.time === time; });
+      if (at === undefined) continue;
+      const local = inZone(at, zone);
+      if (local.date === date) slots.push({ value: local.time, label: local.time === time ? `${clock(time)} ET` : `${clock(local.time)} (${clock(time)} ET)` });
+    }
+  }
+  return slots.sort((a, b) => a.value.localeCompare(b.value));
 }
 
 /** A moment in one time zone, e.g. "Tue, Jan 12, 2027, 10:00 AM EST". */

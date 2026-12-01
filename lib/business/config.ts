@@ -15,6 +15,12 @@ export const PARTNERSHIP = {
 
 export const CONSULTATION_MINUTES = 30;
 
+/** When calls can take place. `end` is when the last call must be over. Always shown as ET. */
+export const CALL_HOURS = { start: 9, end: 16, zone: 'America/New_York', text: '9 AM and 4 PM ET' } as const;
+
+/** How long a consultation request is kept after our last contact (see /privacy and the launch document). */
+export const LEAD_RETENTION_YEARS = 2;
+
 /** `from: null` means the price is always quoted. */
 export const PROJECTS: readonly { name: string; body: string; from: number | null }[] = [
   { name: 'Business workflow automation', body: 'Take one repetitive process from manual to automatic, end to end.', from: 1500 },

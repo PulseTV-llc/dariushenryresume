@@ -1,15 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import Script from 'next/script';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, ArrowRight, Loader2 } from 'lucide-react';
 import { loadAttribution } from '@/lib/business/attribution';
 import {
-  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, LIMITS, MAX_DAYS_AHEAD, TIME_ZONES, isTimeZone,
+  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, LIMITS, MAX_DAYS_AHEAD, TIME_ZONES, callSlots, isTimeZone,
   validateConsultation, zoneName, type FieldErrors, type FieldName,
 } from '@/lib/business/consultation';
+import { CALL_HOURS } from '@/lib/business/config';
 import { PRIVACY, THANK_YOU } from '@/lib/business/routes';
 import { trackEvent } from '@/lib/analytics';
 import { CONTACT_EMAIL } from '@/lib/site';
@@ -24,13 +25,6 @@ const PROBLEM: Record<string, string> = {
   verification: 'We could not complete the security check. Please try it again.',
   invalid: 'Some details could not be accepted. Please check the form and try again.',
 };
-
-const TIMES = Array.from({ length: 25 }, (_, i) => {
-  const minutes = 7 * 60 + i * 30;
-  const h = Math.floor(minutes / 60);
-  const mm = minutes % 60 ? '30' : '00';
-  return { value: `${String(h).padStart(2, '0')}:${mm}`, label: `${h % 12 || 12}:${mm} ${h < 12 ? 'AM' : 'PM'}` };
-});
 
 /** A calendar date where the visitor is, for the date picker's limits. */
 const localDay = (offset: number) => {
@@ -78,7 +72,7 @@ export default function ConsultationForm() {
   const sending = useRef(false);          // set at once, so a double click cannot get past the re-render
   const submissionId = useRef('');        // the same for every retry of this form, so a retry never creates a second request
   const widget = useRef<HTMLDivElement>(null);
-  const widgetId = useRef<string>();
+  const widgetId = useRef<string | undefined>(undefined);
   const [token, setToken] = useState('');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [problem, setProblem] = useState('');
@@ -86,6 +80,8 @@ export default function ConsultationForm() {
   const [industry, setIndustry] = useState('');
   const [zone, setZone] = useState('');
   const [otherZone, setOtherZone] = useState('');
+  const [date, setDate] = useState('');
+  const [time, setTime] = useState('');
   const [days, setDays] = useState<{ min?: string; max?: string }>({});
 
   // Anything that depends on the visitor's device is filled in after the page loads.
@@ -96,6 +92,10 @@ export default function ConsultationForm() {
     if (isTimeZone(tz)) { setZone(tz); if (!TIME_ZONES[tz]) setOtherZone(tz); }
     setDays({ min: localDay(0), max: localDay(MAX_DAYS_AHEAD - 1) });
   }, []);
+
+  // The times offered depend on the date (daylight saving) and the time zone. Drop a choice that no longer exists.
+  const slots = useMemo(() => callSlots(date || days.min || '', zone), [date, days.min, zone]);
+  useEffect(() => { setTime((t) => (slots.some((s) => s.value === t) ? t : '')); }, [slots]);
 
   const renderWidget = useCallback(() => {
     if (!SITE_KEY || !widget.current || !window.turnstile || widgetId.current) return;
@@ -216,21 +216,21 @@ export default function ConsultationForm() {
 
       <fieldset>
         <legend className="text-xl font-semibold text-slate-950">When would suit you?</legend>
-        <p className="mb-5 mt-1 text-slate-600">This is a preference, not a booking. We will contact you to agree a time.</p>
+        <p className="mb-5 mt-1 text-slate-600">Calls take place between {CALL_HOURS.text}. This is a preference, not a booking. We will contact you to agree a time.</p>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field name="preferred_date" label="Preferred date" error={errors.preferred_date}>
-            {(a) => <input {...a} type="date" min={days.min} max={days.max} onChange={() => clear('preferred_date')} />}
+            {(a) => <input {...a} type="date" min={days.min} max={days.max} value={date} onChange={(e) => { setDate(e.target.value); clear('preferred_date'); }} />}
           </Field>
           <Field name="preferred_time" label="Preferred time" error={errors.preferred_time}>
             {(a) => (
-              <select {...a} defaultValue="" onChange={() => clear('preferred_time')}>
+              <select {...a} value={time} onChange={(e) => { setTime(e.target.value); clear('preferred_time'); }}>
                 <option value="">No preference</option>
-                {TIMES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                {slots.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
             )}
           </Field>
           <div className="sm:col-span-2">
-            <Field name="time_zone" label="Time zone" error={errors.time_zone} hint="Your preferred time is read in this time zone.">
+            <Field name="time_zone" label="Time zone" error={errors.time_zone} hint="The times above are shown in this time zone.">
               {(a) => (
                 <select {...a} value={zone} onChange={(e) => { setZone(e.target.value); clear('time_zone'); }}>
                   <option value="">Select your time zone</option><Options from={TIME_ZONES} />

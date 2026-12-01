@@ -3,7 +3,7 @@ import { Check, Mail } from 'lucide-react';
 import ConsultationForm from '@/components/business/ConsultationForm';
 import { TrackPage } from '@/components/business/Track';
 import { CARD, Label } from '@/components/business/ui';
-import { CONSULTATION_MINUTES } from '@/lib/business/config';
+import { CALL_HOURS, CONSULTATION_MINUTES } from '@/lib/business/config';
 import { CONSULTATION } from '@/lib/business/routes';
 import { businessMeta } from '@/lib/business/seo';
 import { CONTACT_EMAIL } from '@/lib/site';
@@ -13,8 +13,8 @@ export const metadata = businessMeta(CONSULTATION, 'Book a Free Technology Consu
 
 const EXPECT = ['Talk about how your business runs today', 'Identify potential technology improvements', 'Decide whether VexaOs is the right partner'];
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <section className="px-4 pb-20 pt-28 sm:px-6 sm:pt-32 lg:px-8">
       <TrackPage event="business_page_view" page="consultation" />
@@ -31,7 +31,8 @@ export default function Page({ params }: { params: { locale: string } }) {
             <ul className="mt-4 space-y-3">
               {EXPECT.map((e) => <li key={e} className="flex gap-3 text-slate-700"><Check className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" aria-hidden="true" />{e}</li>)}
             </ul>
-            <p className="mt-6 flex flex-wrap items-center gap-2 text-slate-600"><Mail className="h-4 w-4" aria-hidden="true" />Prefer email? <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-blue-700 underline">{CONTACT_EMAIL}</a></p>
+            <p className="mt-6 text-slate-600">Calls take place between {CALL_HOURS.text}.</p>
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-slate-600"><Mail className="h-4 w-4" aria-hidden="true" />Prefer email? <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-blue-700 underline">{CONTACT_EMAIL}</a></p>
           </div>
         </div>
         <div className={`${CARD} relative p-5 sm:p-9`}><ConsultationForm /></div>

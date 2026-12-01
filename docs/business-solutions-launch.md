@@ -1,6 +1,6 @@
 # VexaOs Business Solutions: implementation and launch
 
-Release 1 (customer acquisition website), built on `feature/business-solutions` from `origin/main` at `afc6a4a`.
+Release 1 (customer acquisition website), built on `feature/business-solutions`. Rebased on 2026-12-01 onto `main` at `9b4071b` (Next.js 15.5.29, React 19).
 **It is not deployed, and the database migration has not been applied to any hosted database.**
 The launch steps are in `business-solutions-checklist.md`.
 
@@ -16,7 +16,7 @@ This repository is **public**. Keep revenue targets, client details and secrets 
 
 ## Architecture
 
-The site already used Next.js 14 (App Router), Tailwind, Supabase and Vercel, with a five-language setup. Release 1 adds
+The site uses Next.js 15 (App Router), React 19, Tailwind, Supabase and Vercel, with a five-language setup. Release 1 adds
 **no dependencies** and reuses the store's Supabase client, owner allowlist and admin sign-in, and the launch list's
 Turnstile check. The older demo form (`/api/contact`, Firebase) is unchanged.
 
@@ -81,6 +81,10 @@ Row Level Security is on with no policies, and visitors and signed-in users have
 the server only. The two admin functions call `store.require_admin(true)`, so only the store **owner** can read leads;
 other store admins cannot.
 
+**Checked on 2026-12-01:** all 62 platform migrations were already live, and a dry run listed only this one. Always run
+the dry run first: `supabase db push` applies *every* pending migration, including features that have not been released.
+Pushing to the IoT repository's `main` can also deploy the IoT production dashboard, so get the owner's approval first.
+
 **To apply it:** back up the database, copy both files into the IoT repository (`supabase/migrations/` and
 `supabase/rollback/`) and apply the migration through its usual process. If newer migrations already exist there, give
 both files a later timestamp. **Do not run `supabase db push` from this repository**: it does not have the migration history.
@@ -97,6 +101,18 @@ delete from marketing.consulting_leads where id = '<the id from above>';
 
 Also delete that person's emails from your inbox, and from Resend if needed. Backups keep a copy until they expire.
 
+### Keeping requests for two years
+
+The privacy notice says consultation requests are kept for up to two years after our last contact. **Nothing is deleted
+automatically.** The database records only requests, not your calls or emails, so someone must check each one. Every
+three months, the owner should run this in the Supabase SQL editor. Keep the records of anyone you contacted more
+recently, clients, and anything the law requires. Delete the rest one at a time, as described above.
+
+```sql
+select id, company, email, status, last_submitted_at from marketing.consulting_leads
+ where last_submitted_at < now() - interval '2 years' order by last_submitted_at;
+```
+
 ## Environment variables
 
 Set these in Vercel for `portfolio-site`, **Production only**, then redeploy.
@@ -106,8 +122,8 @@ Set these in Vercel for `portfolio-site`, **Production only**, then redeploy.
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes | Already set in Production (2026-11-30) |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Yes, missing** (2026-11-30) | Secret with full database access. Server only: never give it a `NEXT_PUBLIC_` name. Mark it sensitive. |
 | `RESEND_API_KEY` | For emails | Secret. Sending access only. |
-| `CONSULTATION_EMAIL_FROM` | For emails | For example `VexaOs Business Solutions <hello@vexaos.io>`. The domain must be verified in Resend. |
-| `CONSULTATION_NOTIFY_EMAIL` | For emails | The inbox for new requests |
+| `CONSULTATION_EMAIL_FROM` | For emails | `VexaOs Business Solutions <support@vexaos.io>`. The domain must be verified in Resend. |
+| `CONSULTATION_NOTIFY_EMAIL` | For emails | `support@vexaos.io`, the owner's choice. **On 2026-12-01 this domain could not receive email** (see below). |
 | `CONSULTATION_CONFIRMATION_EMAIL` | No | `on` sends the customer confirmation. Anything else keeps it off. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | No | Set both or neither. They also switch on Turnstile for the Mobile Gateway form. |
 
@@ -121,6 +137,13 @@ three Stripe settings are added too. Check that you are happy with both before a
   website needs its own variables in Vercel. Only the production deployment sends email (`VERCEL_ENV=production`). A
   failed email never loses the request. There are no automatic retries: the lead's history shows `failed`. A customer
   gets at most one confirmation per new lead, and it contains nothing they typed. Nobody is added to a marketing list.
+- **`support@vexaos.io` could not receive email on 2026-12-01.** `vexaos.io` had no MX records, according to Google,
+  Cloudflare and its own GoDaddy name server. Resend's `send.vexaos.io` records are only for sending. Set up a mailbox
+  and its MX records, and check that mail arrives, before using this address for notifications. The site already shows
+  it to visitors. If you set up a mail provider, keep the existing `send`, `resend._domainkey` and `_dmarc` records.
+- **Call hours:** 9 AM to 4 PM ET (`CALL_HOURS` in `lib/business/config.ts`). The form offers half-hour start times, the
+  last at 3:30 PM ET, shown in the visitor's time zone for the chosen date. The server checks that a preferred time is
+  valid, but not that it is within these hours, because it is only a preference. Days of the week are not limited.
 - **Calendar:** there was no calendar to reuse, so the form collects a preference. Every page and email says it is not a
   booking. The inbox shows the time in both the prospect's time zone and yours.
 - **Analytics:** events go to Vercel Web Analytics: `business_page_view`, `industry_page_view`, `service_engaged`,
@@ -146,15 +169,13 @@ three Stripe settings are added too. Check that you are happy with both before a
 
 ### Already on the live site, not changed here
 
-- **Next.js 14.2.33 has known vulnerabilities.** On 2026-12-01, `npm audit --omit=dev` reported 31 vulnerable production
-  packages (3 critical, 17 high, 10 moderate, 1 low). This release changes no dependencies. The three critical Next.js
-  advisories cover Windows hosting and the image optimizer. Vercel does not host on Windows. `images.unoptimized` is on,
-  and the local production build's image endpoint returns 404. We found no Server Actions. This is **not** a full
-  assessment: high-severity denial-of-service advisories affect App Router sites, and the Firebase packages are also
-  listed (including a critical `protobufjs` advisory). 14.2.35 fixes two of the Next.js advisories; the rest need Next.js
-  15 or later. Plan the upgrade as separate, tested work.
-- **`firestore.rules`** lets *any* signed-in Firebase user read, change or delete demo requests. Check which rules are
-  live and whether anyone can create an account. If they can, fix this urgently.
+- **Next.js: upgraded.** On 2026-12-01 production moved from 14.2.33 to 15.5.29. Next.js itself has no critical or high
+  advisories left. One moderate one remains, and its suggested fix is Next.js 16. Other packages still have advisories:
+  2 critical (`protobufjs` and `websocket-driver`, which other packages bring in) and 17 high. npm lists fixes that do
+  not need a major upgrade for both critical ones. These have not been assessed or changed. Plan that as separate work.
+- **`firestore.rules`: OPEN as of 2026-12-01.** The live rules let *any* signed-in user read, change or delete demo
+  requests, and anyone can create an account. A tested fix is on the local branch `hotfix/firestore-inquiries-rules`.
+  Its deployment was refused, because the Firebase login on the Mac does not have access to the project.
 - **`/api/contact`** logs names and email addresses and stores IP addresses. Its rate limit is kept in memory, so it is
   not shared between server instances.
 
@@ -185,7 +206,20 @@ npm run typecheck && npm run lint && npm test && npm run build
 scripts/test-business-db.sh
 ```
 
-## Test results (2026-12-01, local production build, macOS, Node 22.11)
+## Test results after the Next.js 15 upgrade and launch changes (2026-12-01)
+
+| Check | Result |
+|---|---|
+| Type check, lint and production build | Pass |
+| Unit and API tests | 170 pass |
+| End-to-end, Business Solutions | 58 of 58 pass, including the call hours and time zones |
+| Existing site: 90 pages in 5 languages, store, and store and fleet admin | 24 of 24 pass |
+| Database used for both browser tests | Local PostgreSQL 15 with all 62 platform migrations, then this one. Supabase's API and sign-in were simulated. |
+
+Lighthouse was not run again on these pages after the upgrade. The scores below are from Next.js 14. On the existing
+pages measured before and after, Next.js 15 scored the same or better.
+
+## First test results (2026-12-01, Next.js 14, local production build, macOS, Node 22.11)
 
 | Check | Result |
 |---|---|
@@ -233,9 +267,9 @@ It says nothing about customers or usage.
 
 ## Deploying and rolling back
 
-**Deploying.** Follow the checklist, and deploy to production only from `main` with the owner's approval. Two Vercel
-projects use this repository, and pushing a branch may start builds on either. The team is on the Pro plan, so builds may
-be charged to usage. Nothing has been pushed or deployed. Previews have no Supabase settings, so the form cannot save
+**Deploying.** Follow the checklist, and deploy to production only from `main` with the owner's approval. One Vercel
+project (`portfolio-site`) is connected to this repository, and pushing a branch may start a build. The team is on the Pro plan, so builds may
+be charged to usage. The Business Solutions branch has not been pushed or deployed. Previews have no Supabase settings, so the form cannot save
 there. Keep it that way, unless you connect previews to a separate test database.
 
 **Rolling back.** Roll back the website first, using Vercel's Instant Rollback or by reverting the merge. Leave the

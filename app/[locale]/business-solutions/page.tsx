@@ -12,8 +12,8 @@ import { breadcrumbSchema, businessMeta, faqSchema, partnershipSchema } from '@/
 const DESCRIPTION = 'VexaOs helps small and medium-sized businesses automate workflows, develop custom software, integrate business systems and improve operations through ongoing technology consulting.';
 export const metadata = businessMeta(BUSINESS, 'Business Automation & Technology Consulting | VexaOs', DESCRIPTION);
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <>
       <JsonLd data={partnershipSchema()} />

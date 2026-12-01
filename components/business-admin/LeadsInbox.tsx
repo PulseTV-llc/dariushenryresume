@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowLeft, Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { BTN_QUIET, CARD, SignIn, type Me } from '@/components/store-admin/StoreAdmin';
 import {
@@ -217,7 +218,7 @@ export default function LeadsInbox() {
           <p className="truncate text-sm text-slate-600">{me.email}</p>
         </div>
         <div className="flex items-center gap-3">
-          <a href="/admin/store" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Store admin</a>
+          <Link href="/admin/store" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Store admin</Link>
           <button type="button" aria-label="Sign out" className={BTN_QUIET} onClick={async () => { await adminClient().auth.signOut(); setMe(null); setState('signed-out'); }}>
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>

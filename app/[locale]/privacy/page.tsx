@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
+import { LEAD_RETENTION_YEARS, inWords } from '@/lib/business/config';
 import { PRIVACY_VERSION } from '@/lib/business/consultation';
 import { PRIVACY } from '@/lib/business/routes';
 import { businessMeta } from '@/lib/business/seo';
@@ -17,8 +18,8 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 }
 const List = ({ items }: { items: string[] }) => <ul className="list-disc space-y-2 pl-6">{items.map((i) => <li key={i}>{i}</li>)}</ul>;
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   const updated = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${PRIVACY_VERSION}T00:00:00Z`));
   const email = <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-blue-700 underline">{CONTACT_EMAIL}</a>;
   return (
@@ -67,7 +68,7 @@ export default function Page({ params }: { params: { locale: string } }) {
         </Part>
 
         <Part title="How long we keep it">
-          <p>We keep requests for as long as we need them to respond, manage our business relationship, keep necessary records and meet legal obligations. Codes used to limit spam on consultation requests are removed as newer requests arrive, once they are more than two days old. You can ask us to delete your information sooner.</p>
+          <p>We keep consultation requests for up to {inWords(LEAD_RETENTION_YEARS)} years after our last contact with you. If you become a client, or the law requires it, we may keep the records we need for longer. We keep other requests for as long as we need them to respond, manage our business relationship, keep necessary records and meet legal obligations. Codes used to limit spam on consultation requests are removed as newer requests arrive, once they are more than two days old. You can ask us to delete your information sooner.</p>
         </Part>
 
         <Part title="Your choices">

@@ -11,8 +11,8 @@ export const metadata = businessMeta(BUSINESS_INDUSTRIES, 'Industries We Serve: 
   'Workflow automation, custom software and systems integration for commercial cleaning, property management, manufacturing, staffing, hospitality and professional services.');
 const CRUMBS = [{ name: 'Home', path: '/' }, { name: 'Business Solutions', path: BUSINESS }, { name: 'Industries', path: BUSINESS_INDUSTRIES }];
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <>
       <JsonLd data={breadcrumbSchema(CRUMBS)} />

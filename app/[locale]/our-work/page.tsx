@@ -9,8 +9,8 @@ export const metadata = businessMeta(OUR_WORK, 'Our Work: Software, Mobile Apps 
   'Founder-led, affiliated and internally developed projects that show VexaOs experience in web and mobile apps, workforce software, customer portals and connected devices.');
 const CRUMBS = [{ name: 'Home', path: '/' }, { name: 'Our Work', path: OUR_WORK }];
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <>
       <JsonLd data={breadcrumbSchema(CRUMBS)} />

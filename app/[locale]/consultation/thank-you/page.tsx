@@ -13,8 +13,8 @@ const PREPARE = [
   'Think about what you would like your technology to accomplish.',
 ];
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <section className="px-4 pb-20 pt-28 sm:px-6 sm:pt-36 lg:px-8">
       <div className="mx-auto max-w-3xl">

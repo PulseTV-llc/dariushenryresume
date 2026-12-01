@@ -15,8 +15,8 @@ const CRUMBS = [
 ];
 const INDUSTRY = 'commercial-cleaning';
 
-export default function Page({ params }: { params: { locale: string } }) {
-  if (params.locale !== 'en') notFound();
+export default async function Page(props: { params: Promise<{ locale: string }> }) {
+  if ((await props.params).locale !== 'en') notFound();
   return (
     <>
       <JsonLd data={serviceSchema({ name: 'Commercial cleaning business automation and software', description: DESCRIPTION, path: COMMERCIAL_CLEANING, audience: 'Commercial cleaning and janitorial companies' })} />

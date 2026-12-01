@@ -5,7 +5,7 @@ import { isEnglishOnly, localePath } from '@/lib/i18n/config';
 import { localeSitemapXml } from '@/lib/i18n/sitemap';
 import { MAX_AGE_MS, mergeVisit, readVisit } from './attribution';
 import { PARTNERSHIP, PROJECTS } from './config';
-import { availabilityText, formatInZone, isTimeZone, validateConsultation, zoneName } from './consultation';
+import { availabilityText, callSlots, formatInZone, isTimeZone, validateConsultation, zoneName } from './consultation';
 import * as content from './content';
 import { BUSINESS_PATHS, THANK_YOU, consultationHref } from './routes';
 
@@ -50,6 +50,31 @@ describe('consultation rules', () => {
     expect(availabilityText({ preferred_date: '2027-01-12', preferred_time: '10:00', time_zone: 'America/New_York' })).toBe('2027-01-12 10:00 (Eastern Time, America/New_York)');
     expect([zoneName('America/New_York'), zoneName('America/Detroit')]).toEqual(['Eastern Time', 'Eastern Time (Detroit)']);
     expect(availabilityText({ preferred_date: null, preferred_time: null, time_zone: 'America/New_York' })).toBe('No preference given');
+  });
+});
+
+describe('call hours: 9 AM to 4 PM ET', () => {
+  const ends = (date: string, zone: string) => { const s = callSlots(date, zone); return [s.length, s[0]?.label, s.at(-1)?.label]; };
+  it('offers half-hour starts, and every call ends by 4 PM ET', () => {
+    expect(ends('2027-01-12', 'America/New_York')).toEqual([14, '9:00 AM ET', '3:30 PM ET']);
+    expect(ends('2027-01-12', 'America/Detroit')).toEqual([14, '9:00 AM ET', '3:30 PM ET']);
+  });
+  it('shows them in the visitor’s own time zone', () => {
+    expect(ends('2027-01-12', 'America/Chicago')).toEqual([14, '8:00 AM (9:00 AM ET)', '2:30 PM (3:30 PM ET)']);
+    expect(ends('2027-01-12', 'America/Los_Angeles')).toEqual([14, '6:00 AM (9:00 AM ET)', '12:30 PM (3:30 PM ET)']);
+  });
+  it('follows daylight saving, also for zones that do not have it, and on the day the clocks change', () => {
+    expect([ends('2027-01-12', 'America/Phoenix')[1], ends('2027-07-13', 'America/Phoenix')[1]]).toEqual(['7:00 AM (9:00 AM ET)', '6:00 AM (9:00 AM ET)']);
+    expect([ends('2027-01-12', 'Pacific/Honolulu')[1], ends('2027-07-13', 'Pacific/Honolulu')[1]]).toEqual(['4:00 AM (9:00 AM ET)', '3:00 AM (9:00 AM ET)']);
+    expect([ends('2027-03-14', 'America/New_York'), ends('2027-11-07', 'America/New_York')]).toEqual([[14, '9:00 AM ET', '3:30 PM ET'], [14, '9:00 AM ET', '3:30 PM ET']]);
+  });
+  it('keeps the right date on the other side of the world', () => {
+    const bangkok = callSlots('2027-01-12', 'Asia/Bangkok');
+    expect(bangkok).toHaveLength(14);
+    expect([bangkok[0].label, bangkok.at(-1)!.label]).toEqual(['12:00 AM (12:00 PM ET)', '11:30 PM (11:30 AM ET)']);
+  });
+  it('offers nothing without a valid date and zone', () => {
+    expect([callSlots('', 'America/New_York'), callSlots('2027-02-30', 'America/New_York'), callSlots('2027-01-12', 'Mars/Olympus')]).toEqual([[], [], []]);
   });
 });
 
