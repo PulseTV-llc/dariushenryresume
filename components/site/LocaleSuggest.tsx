@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
-import { LOCALE_INFO, SUGGEST_COOKIE, isLocale, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
+import { LOCALE_INFO, SUGGEST_COOKIE, isEnglishOnly, isLocale, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
 import { rememberLocale } from './LocaleSwitcher';
 
 /**
@@ -21,7 +21,7 @@ export default function LocaleSuggest({ locale, dismiss }: { locale: Locale; dis
     if (isLocale(v) && v !== locale) setSuggested(v);
   }, [locale]);
 
-  if (!suggested) return null;
+  if (!suggested || isEnglishOnly(path)) return null;
 
   const close = (choice: Locale) => {
     rememberLocale(choice);

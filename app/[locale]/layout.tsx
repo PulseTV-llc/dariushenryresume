@@ -11,6 +11,9 @@ import { siteSchemas } from '@/lib/structured-data';
 import { INDUSTRIES, PRODUCTS, RESTAURANT_OS_HREF, industryHref, productHref } from '@/lib/site';
 import { hasActiveProducts } from '@/lib/store/catalog';
 import { storeStrings } from '@/lib/store/strings';
+import { RememberVisit } from '@/components/business/Track';
+import { englishNav } from '@/lib/business/nav';
+import { BUSINESS, CONSULTATION } from '@/lib/business/routes';
 import { locateNodeLink } from '@/lib/locate-node/nav';
 
 // Inter covers Latin and Vietnamese. Thai gets its own face, loaded only when used.
@@ -40,7 +43,11 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
   // the Locate Node has its own page (/locate-node) while it is public in the store; its badge follows its status
   const locateNode = await locateNodeLink(locale);
 
-  const groups: NavGroup[] = [
+  const english = locale === 'en';
+  const storeOpen = await hasActiveProducts();
+
+  // The other languages keep the navigation they had, plus a link to Business Solutions (which is in English only).
+  const translated: NavGroup[] = [
     { label: nav.platform, href: L('/platform') },
     {
       label: nav.products,
@@ -61,9 +68,11 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
       ],
     },
     // the store appears in the navigation only once a product is on sale
-    ...((await hasActiveProducts()) ? [{ label: storeStrings(locale).nav, href: L('/store') }] : []),
+    ...(storeOpen ? [{ label: storeStrings(locale).nav, href: L('/store') }] : []),
+    { label: 'Business Solutions', href: BUSINESS, lang: 'en' },
     { label: nav.about, href: L('/about') },
   ];
+  const groups = english ? englishNav(translated, storeOpen) : translated;
 
   return (
     <html lang={LOCALE_INFO[locale].tag} className={`${inter.variable} ${thai.variable}`}>
@@ -78,14 +87,16 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
           locale={locale}
           groups={groups}
           homeHref={L('/')}
-          ctaHref={L('/contact')}
-          t={{ home: nav.home, main: nav.main, skip: nav.skip, openMenu: nav.openMenu, closeMenu: nav.closeMenu, bookDemo: nav.bookDemo, language: c.common.language.switchTo }}
+          ctaHref={english ? CONSULTATION : L('/contact')}
+          ctaEvent={english ? 'consultation_cta_click' : 'nav_demo_click'}
+          t={{ home: nav.home, main: nav.main, skip: nav.skip, openMenu: nav.openMenu, closeMenu: nav.closeMenu, bookDemo: english ? 'Book a Free Consultation' : nav.bookDemo, language: c.common.language.switchTo }}
         />
         <main id="main" className="min-h-screen">
           {children}
         </main>
         <SiteFooter locale={locale} c={c} locateNode={locateNode} />
         <LocaleSuggest locale={locale} dismiss={c.common.language.dismiss} />
+        <RememberVisit />
         <Analytics />
       </body>
     </html>

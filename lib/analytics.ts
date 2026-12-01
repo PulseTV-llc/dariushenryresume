@@ -16,7 +16,17 @@ export type MarketingEvent =
   | 'final_cta_click'
   | 'contact_started'
   | 'contact_completed'
-  | 'launch_list_completed';
+  | 'launch_list_completed'
+  // Business Solutions. Props may say where on the site something happened, never who did it or what they typed.
+  | 'business_page_view'
+  | 'industry_page_view'
+  | 'division_click'
+  | 'service_engaged'
+  | 'pricing_viewed'
+  | 'portfolio_link_click'
+  | 'consultation_cta_click'
+  | 'consultation_form_started'
+  | 'consultation_form_submitted';
 
 export type EventProps = Record<string, string | number | boolean | null>;
 

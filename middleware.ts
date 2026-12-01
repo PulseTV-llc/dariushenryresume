@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import {
-  DEFAULT_LOCALE, LOCALE_COOKIE, SUGGEST_COOKIE, fromAcceptLanguage, fromCountry, isLocale, localePath, stripLocale,
+  DEFAULT_LOCALE, LOCALE_COOKIE, SUGGEST_COOKIE, fromAcceptLanguage, fromCountry, isEnglishOnly, isLocale, localePath, stripLocale,
 } from '@/lib/i18n/config';
 import { REGION_COOKIE, regionOf } from '@/lib/i18n/regions';
 
@@ -75,6 +75,15 @@ export function middleware(req: NextRequest) {
     url.pathname = `/${DEFAULT_LOCALE}${pathname === '/' ? '' : pathname}`;
     return NextResponse.rewrite(url);
   };
+
+  // English-only pages: one URL for everyone, whatever the browser's language. Their prefixed versions lead back to it.
+  const bare = stripLocale(pathname).path;
+  if (isEnglishOnly(bare)) {
+    if (!prefixed) return serve();
+    const url = req.nextUrl.clone();
+    url.pathname = bare;
+    return NextResponse.redirect(url, 307);
+  }
 
   if (isBot) return serve();
 

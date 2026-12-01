@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { Globe } from 'lucide-react';
-import { LOCALES, LOCALE_COOKIE, LOCALE_INFO, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
+import { LOCALES, LOCALE_COOKIE, LOCALE_INFO, isEnglishOnly, localePath, stripLocale, type Locale } from '@/lib/i18n/config';
 
 export function rememberLocale(locale: Locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
@@ -14,7 +14,9 @@ export function rememberLocale(locale: Locale) {
  * detection never overrides it.
  */
 export default function LocaleSwitcher({ locale, label, align = 'right', tone = 'dark' }: { locale: Locale; label: string; align?: 'left' | 'right'; tone?: 'dark' | 'light' }) {
-  const { path } = stripLocale(usePathname() || '/');
+  const current = stripLocale(usePathname() || '/').path;
+  // an English-only page has no version in another language: switching goes to that language's home page
+  const target = (l: Locale) => localePath(l, l !== 'en' && isEnglishOnly(current) ? '/' : current);
   return (
     <details className="group relative">
       <summary
@@ -28,7 +30,7 @@ export default function LocaleSwitcher({ locale, label, align = 'right', tone = 
         {LOCALES.map((l) => (
           <li key={l}>
             <a
-              href={localePath(l, path)}
+              href={target(l)}
               hrefLang={LOCALE_INFO[l].tag}
               lang={LOCALE_INFO[l].tag}
               aria-current={l === locale ? 'true' : undefined}
