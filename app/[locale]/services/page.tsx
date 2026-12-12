@@ -34,7 +34,7 @@ export default async function Page(props: { params: Promise<{ locale: string }> 
         <div className="mt-10"><Partnership placement="services_partnership" /></div>
       </Band>
       <Band id="projects" tone="white">
-        <Heading label="Custom projects" title="A defined build? Get a fixed proposal.">Indicative starting prices for common projects. Every project starts with a consultation and a written proposal.</Heading>
+        <Heading label="Custom projects" title="A defined build? Get a fixed proposal.">New platforms, apps and large integrations are quoted individually, after a consultation and a written proposal.</Heading>
         <ProjectPrices />
         <p className="mt-10 text-slate-600">Looking for industry examples? <Link href={BUSINESS_INDUSTRIES} className="inline-flex items-center gap-1 font-semibold text-blue-700 hover:text-blue-900">See industries we serve<ArrowRight className="h-4 w-4" aria-hidden="true" /></Link></p>
       </Band>

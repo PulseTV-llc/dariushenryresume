@@ -2,14 +2,14 @@ import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 import PageHero from './PageHero';
 import { TrackPage } from './Track';
-import { Band, ClosingBand, ConsultButton, Heading, JsonLd, LinkButton } from './ui';
-import { WORK } from '@/lib/business/content';
+import { Band, ClosingBand, ConsultButton, Heading, JsonLd, Label, LinkButton } from './ui';
+import { FOUNDER, WORK } from '@/lib/business/content';
 import { PORTFOLIO, SERVICES_PATH, serviceHref } from '@/lib/business/routes';
 import { breadcrumbSchema } from '@/lib/business/seo';
 
 export const ABOUT_META = {
   title: 'About VexaOs | Software Development and Technology Partner',
-  description: 'VexaOs is a founder-led software development company building custom applications, AI, automation and Industrial IoT for businesses in the United States and internationally.',
+  description: 'VexaOs, founded by full-stack developer Darius Henry, is a software development company building custom applications, AI, automation and Industrial IoT for businesses in the United States and internationally.',
 };
 
 const PRINCIPLES = [
@@ -41,6 +41,22 @@ export default function AboutEn() {
               <p className="mt-2 leading-relaxed text-slate-600">{p.body}</p>
             </div>
           ))}
+        </div>
+      </Band>
+
+      <Band id="founder" tone="dark">
+        <div className="grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <div>
+            <Label dark>Founder</Label>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">{FOUNDER.name}</h2>
+            <p className="mt-2 text-lg text-slate-300">{FOUNDER.role}, VexaOs</p>
+          </div>
+          <div>
+            {FOUNDER.bio.map((p) => <p key={p} className="mb-4 text-lg leading-relaxed text-slate-300">{p}</p>)}
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Core technologies">
+              {FOUNDER.skills.map((s) => <li key={s} className="rounded-full border border-white/20 px-3 py-1 text-sm text-slate-200">{s}</li>)}
+            </ul>
+          </div>
         </div>
       </Band>
 

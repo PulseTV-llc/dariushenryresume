@@ -126,7 +126,8 @@ describe('what the pages promise', () => {
   const all = JSON.stringify([content, services]);
   it('states the agreed price and every boundary', () => {
     expect(PARTNERSHIP).toEqual({ name: 'Dedicated Development Partner', monthly: 2000, hours: 20, additionalHourly: 100 });
-    expect(PROJECTS.map((p) => p.from)).toEqual([1500, 3000, 5000, null, null, null]);
+    expect(PROJECTS).toHaveLength(6);
+    expect(JSON.stringify(PROJECTS)).not.toMatch(/\$|\d/);
     const limits = content.PARTNERSHIP_BOUNDARIES.join(' ');
     for (const phrase of ['up to 20 hours', 'not unlimited', 'after you approve', '$100 per hour', 'quoted separately', 'undefined projects', 'not a 24/7', 'not included', 'service agreement']) expect(limits).toContain(phrase);
     expect(content.PARTNERSHIP_INCLUDES.join(' ')).toContain('Additional approved development hours at $100 per hour');

@@ -100,6 +100,16 @@ export const AGENCY_FAQ: Faq[] = [
     a: 'Yes. We can build from your designs, work in your repositories and follow your conventions.' },
 ];
 
+/** The About page's founder section. Facts as stated by the founder; add `photo` when a portrait is supplied. */
+export const FOUNDER = {
+  name: 'Darius Henry', role: 'Founder and CEO',
+  bio: [
+    'Darius is a full-stack developer who designs and builds VexaOs’s products himself, from native iOS and Android apps to web platforms, backends and connected hardware.',
+    'He built VoyaKin, ShyftGrid, the VexaOs Industrial IoT platform and the FORMYQ customer platform, and works directly with every client and agency partner.',
+  ],
+  skills: ['SwiftUI', 'Kotlin', 'Next.js', 'FastAPI', 'Firebase', 'Supabase'],
+};
+
 /** Case studies: our own projects. None of these is an outside client. */
 export interface Project {
   slug: string; name: string; tagline: string; kind: string;

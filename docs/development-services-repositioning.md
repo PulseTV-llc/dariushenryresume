@@ -24,7 +24,8 @@ linked from the footer and the services page.
 
 ## Prices and copy
 
-- Every price: `lib/business/config.ts` (a test checks the agreed values).
+- Every price: `lib/business/config.ts` (a test checks the agreed values). Projects have no published prices; each is quoted.
+- No onboarding fee and no minimum commitment (decided 2026-12-12). Founder section on About: `FOUNDER` in content.ts.
 - Copy, FAQ, case studies, agency content: `lib/business/content.ts`. Services: `lib/business/services.ts`.
 - Honesty rules apply: no invented clients, testimonials, results or guarantees; portfolio projects are our own.
 

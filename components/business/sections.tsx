@@ -105,18 +105,15 @@ export function ProjectPrices() {
     <>
       <ul className={`${CARD} mt-10 divide-y divide-slate-200`}>
         {PROJECTS.map((p) => (
-          <li key={p.name} className="grid gap-2 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:gap-8 sm:px-6">
-            <div>
-              <h3 className="font-semibold text-slate-950">{p.name}</h3>
-              <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{p.body}</p>
-            </div>
-            <p className="font-semibold text-slate-950 sm:text-right">{p.from === null ? 'Custom quotation' : `Starting at ${usd(p.from)}`}</p>
+          <li key={p.name} className="p-5 sm:px-6">
+            <h3 className="font-semibold text-slate-950">{p.name}</h3>
+            <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{p.body}</p>
           </li>
         ))}
       </ul>
       <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="max-w-2xl text-[15px] leading-relaxed text-slate-600">
-          These are indicative starting prices. The final price depends on your requirements, complexity and scope. Every project begins with a consultation and a formal proposal.
+          Each project is quoted individually, based on your requirements, complexity and scope. It starts with a free consultation and a written proposal, and many projects then continue on the monthly plan.
         </p>
         <ConsultButton placement="projects" interest="project" type="project" tone="secondary" className="shrink-0">Request a Custom Quote</ConsultButton>
       </div>
