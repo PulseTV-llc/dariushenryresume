@@ -10,7 +10,7 @@ begin if pass is not true then raise exception 'FAILED: %', label; end if; raise
 create function t.code(q text) returns text language plpgsql as $$ begin execute q; return ''; exception when others then return sqlstate; end $$;
 create function t.req(o jsonb default '{}') returns jsonb language sql volatile as $$
   select jsonb_build_object('submission_id', gen_random_uuid(), 'first_name', 'Pat', 'last_name', 'Example', 'company', 'Example Cleaning',
-    'email', 'pat@example.com', 'industry', 'commercial-cleaning', 'challenges', jsonb_build_array('scheduling', 'nonsense'),
+    'email', 'pat@example.com', 'industry', 'commercial-cleaning', 'challenges', jsonb_build_array('ai-integration', 'nonsense'),
     'privacy_version', '2026-12-01') || o $$;
 grant execute on all functions in schema t to public;
 
@@ -51,7 +51,8 @@ declare a jsonb; b jsonb; c jsonb; one jsonb := t.req('{"email":"one@example.com
 begin
   a := public.marketing_consulting_submit(one, 'c1');
   perform t.ok('a first request creates a lead', a ->> 'result' = 'created');
-  perform t.ok('unknown challenges are dropped', (select challenges from marketing.consulting_leads where id = (a ->> 'id')::uuid) = '{scheduling}');
+  perform t.ok('unknown challenges are dropped', (select challenges from marketing.consulting_leads where id = (a ->> 'id')::uuid) = '{ai-integration}');
+  perform t.ok('inquiry type defaults to project', (select inquiry_type from marketing.consulting_leads where id = (a ->> 'id')::uuid) = 'project');
   b := public.marketing_consulting_submit(one, 'c1');
   perform t.ok('the same form sent twice is a duplicate', b ->> 'result' = 'duplicate' and b ->> 'id' = a ->> 'id');
   perform t.ok('a duplicate is not counted as an attempt', (select count(*) from marketing.consulting_attempts where client_hash = 'c1') = 1);
@@ -74,18 +75,21 @@ end $$;
 
 -- Refusals -------------------------------------------------------------------------------------------------------
 do $$
-declare bad jsonb; n int := (select count(*) from marketing.consulting_leads);
+declare bad jsonb; saved jsonb; n int := (select count(*) from marketing.consulting_leads);
 begin
   foreach bad in array array[
     '{"email":"nope"}', '{"first_name":" "}', '{"company":""}', '{"industry":"mining"}', '{"industry":null}', '{"challenges":[]}',
-    '{"challenges":"scheduling"}', '{"challenges":["nonsense"]}', '{"privacy_version":""}', '{"submission_id":"x"}', '{"submission_id":null}',
+    '{"challenges":"ai-integration"}', '{"challenges":["scheduling"]}', '{"inquiry_type":"spam"}', '{"timeline":"never"}', '{"challenges":["nonsense"]}', '{"privacy_version":""}', '{"submission_id":"x"}', '{"submission_id":null}',
     '{"budget":"lots"}', '{"employees":"many"}', '{"website":"javascript:alert(1)"}', '{"interest":"<b>"}', '{"preferred_date":"2027-02-30"}',
     '{"preferred_time":"25:99"}', '{"preferred_time":"10:00"}', '{"time_zone":"Mars/Olympus"}']::jsonb[] loop
     perform t.ok('refuses ' || bad::text, t.code(format('select public.marketing_consulting_submit(t.req(%L), null)', bad::text)) = 'P0001');
   end loop;
   perform t.ok('refuses a message that is too long', t.code(format('select public.marketing_consulting_submit(t.req(%L))', jsonb_build_object('message', repeat('x', 2001)))) = 'P0001');
   perform t.ok('SQL in a field is only text', public.marketing_consulting_submit(t.req('{"email":"sql@example.com","company":"x''); drop table marketing.consulting_leads;--"}')) ->> 'result' = 'created');
-  perform t.ok('refused requests save nothing', (select count(*) from marketing.consulting_leads) = n + 1);
+  saved := public.marketing_consulting_submit(t.req('{"email":"agency@example.com","inquiry_type":"agency","timeline":"1-3-months","budget":"monthly-2000","industry":"digital-agency"}'));
+  perform t.ok('saves an agency inquiry with its timeline', (select l.inquiry_type || '/' || l.timeline || '/' || l.budget from marketing.consulting_leads l
+    where l.id = (saved ->> 'id')::uuid) = 'agency/1-3-months/monthly-2000');
+  perform t.ok('refused requests save nothing', (select count(*) from marketing.consulting_leads) = n + 2);
 end $$;
 
 -- Rate limits ----------------------------------------------------------------------------------------------------

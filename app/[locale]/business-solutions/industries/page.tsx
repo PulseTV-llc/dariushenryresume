@@ -4,12 +4,12 @@ import { ArrowRight } from 'lucide-react';
 import { TrackPage } from '@/components/business/Track';
 import { IndustryCards } from '@/components/business/sections';
 import { Band, Breadcrumbs, ClosingBand, JsonLd } from '@/components/business/ui';
-import { BUSINESS, BUSINESS_INDUSTRIES } from '@/lib/business/routes';
+import { SERVICES_PATH as BUSINESS, BUSINESS_INDUSTRIES } from '@/lib/business/routes';
 import { breadcrumbSchema, businessMeta } from '@/lib/business/seo';
 
 export const metadata = businessMeta(BUSINESS_INDUSTRIES, 'Industries We Serve: Business Automation | VexaOs',
   'Workflow automation, custom software and systems integration for commercial cleaning, property management, manufacturing, staffing, hospitality and professional services.');
-const CRUMBS = [{ name: 'Home', path: '/' }, { name: 'Business Solutions', path: BUSINESS }, { name: 'Industries', path: BUSINESS_INDUSTRIES }];
+const CRUMBS = [{ name: 'Home', path: '/' }, { name: 'Services', path: BUSINESS }, { name: 'Industries', path: BUSINESS_INDUSTRIES }];
 
 export default async function Page(props: { params: Promise<{ locale: string }> }) {
   if ((await props.params).locale !== 'en') notFound();

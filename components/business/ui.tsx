@@ -1,15 +1,15 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
-  ArrowRight, BarChart3, Bot, Briefcase, Building2, Cable, ChevronRight, Code2, Compass, Factory, Plus, Sparkles, Users,
-  UtensilsCrossed, Workflow, type LucideIcon,
+  AppWindow, ArrowRight, BarChart3, Bot, Briefcase, Building2, Cable, ChevronRight, Cloud, Code2, Compass, Factory, Handshake, Layers,
+  Plus, Radio, Smartphone, Sparkles, Users, UtensilsCrossed, Workflow, type LucideIcon,
 } from 'lucide-react';
 import TrackedLink from '@/components/site/TrackedLink';
-import { consultationHref } from '@/lib/business/routes';
+import { consultationHref, type InquiryKind } from '@/lib/business/routes';
 import type { Faq } from '@/lib/business/content';
 
 const ICONS: Record<string, LucideIcon> = {
-  automation: Workflow, software: Code2, dashboard: BarChart3, integration: Cable, ai: Bot, consulting: Compass,
+  automation: Workflow, software: Code2, mobile: Smartphone, web: AppWindow, saas: Layers, cloud: Cloud, iot: Radio, agency: Handshake, dashboard: BarChart3, integration: Cable, ai: Bot, consulting: Compass,
   cleaning: Sparkles, property: Building2, manufacturing: Factory, staffing: Users, hospitality: UtensilsCrossed, services: Briefcase,
 };
 
@@ -37,20 +37,20 @@ export function LinkButton({ href, children, tone = 'secondary', className = '' 
 }
 
 /** Every path to the consultation form. `placement` says where on the site it was clicked. */
-export function ConsultButton({ placement, children = 'Book Your Free Consultation', tone = 'primary', interest, industry, className = '' }: {
-  placement: string; children?: ReactNode; tone?: Tone; interest?: string; industry?: string; className?: string;
+export function ConsultButton({ placement, children = 'Book a Free Consultation', tone = 'primary', interest, industry, type, className = '' }: {
+  placement: string; children?: ReactNode; tone?: Tone; interest?: string; industry?: string; type?: InquiryKind; className?: string;
 }) {
   return (
-    <TrackedLink href={consultationHref({ interest, industry })} event="consultation_cta_click" eventProps={{ placement }} className={`${BUTTON} ${TONE[tone]} ${className}`}>
+    <TrackedLink href={consultationHref({ interest, industry, type })} event="consultation_cta_click" eventProps={{ placement }} className={`${BUTTON} ${TONE[tone]} ${className}`}>
       {children}
       <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
     </TrackedLink>
   );
 }
 
-export function ConsultLink({ placement, children, interest, industry }: { placement: string; children: ReactNode; interest?: string; industry?: string }) {
+export function ConsultLink({ placement, children, interest, industry, type }: { placement: string; children: ReactNode; interest?: string; industry?: string; type?: InquiryKind }) {
   return (
-    <TrackedLink href={consultationHref({ interest, industry })} event={interest && placement.startsWith('service') ? 'service_engaged' : 'consultation_cta_click'}
+    <TrackedLink href={consultationHref({ interest, industry, type })} event={interest && placement.startsWith('service') ? 'service_engaged' : 'consultation_cta_click'}
       eventProps={{ placement }} className="inline-flex items-center gap-1.5 py-1 text-sm font-semibold text-blue-700 hover:text-blue-900">
       {children}
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -115,12 +115,12 @@ export function FaqList({ items }: { items: Faq[] }) {
   );
 }
 
-export function ClosingBand({ placement, title, body, industry }: { placement: string; title: string; body: string; industry?: string }) {
+export function ClosingBand({ placement, title, body, industry, type, cta }: { placement: string; title: string; body: string; industry?: string; type?: InquiryKind; cta?: string }) {
   return (
     <Band tone="dark">
       <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
         <Heading dark title={title}>{body}</Heading>
-        <ConsultButton placement={placement} industry={industry} tone="light" className="w-full shrink-0 sm:w-auto" />
+        <ConsultButton placement={placement} industry={industry} type={type} tone="light" className="w-full shrink-0 sm:w-auto">{cta}</ConsultButton>
       </div>
     </Band>
   );

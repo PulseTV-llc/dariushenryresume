@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { OG_IMAGES, SITE_URL } from '@/lib/site';
 import { PARTNERSHIP, usd } from './config';
 import type { Faq } from './content';
-import { BUSINESS } from './routes';
+import { PARTNERSHIP_PATH } from './routes';
 
 const ORG = { '@id': `${SITE_URL}/#organization` };
 
@@ -32,21 +32,21 @@ export const faqSchema = (items: Faq[]) => ({
   mainEntity: items.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 });
 
-export const serviceSchema = (o: { name: string; description: string; path: string; audience?: string }) => ({
+export const serviceSchema = (o: { name: string; description: string; path: string; audience?: string; serviceType?: string }) => ({
   '@context': 'https://schema.org', '@type': 'Service',
   name: o.name, description: o.description, url: `${SITE_URL}${o.path}`,
-  serviceType: 'Business automation and technology consulting',
-  provider: ORG, areaServed: { '@type': 'Country', name: 'United States' },
+  serviceType: o.serviceType ?? 'Custom software development',
+  provider: ORG,
   ...(o.audience ? { audience: { '@type': 'BusinessAudience', name: o.audience } } : {}),
 });
 
 export const partnershipSchema = () => ({
   ...serviceSchema({
-    name: 'VexaOs Business Automation Partnership', path: BUSINESS,
-    description: `Ongoing technology consulting. Initial ${PARTNERSHIP.commitmentMonths}-month commitment and a one-time ${usd(PARTNERSHIP.onboarding)} onboarding fee.`,
+    name: `VexaOs ${PARTNERSHIP.name}`, path: PARTNERSHIP_PATH, serviceType: 'Monthly software development services',
+    description: `Up to ${PARTNERSHIP.hours} hours of software development per month. Additional approved hours at ${usd(PARTNERSHIP.additionalHourly)} per hour.`,
   }),
   offers: {
-    '@type': 'Offer', url: `${SITE_URL}${BUSINESS}#partnership`, priceCurrency: 'USD', price: PARTNERSHIP.monthly,
+    '@type': 'Offer', url: `${SITE_URL}${PARTNERSHIP_PATH}`, priceCurrency: 'USD', price: PARTNERSHIP.monthly,
     priceSpecification: { '@type': 'UnitPriceSpecification', price: PARTNERSHIP.monthly, priceCurrency: 'USD', unitText: 'month' },
   },
 });

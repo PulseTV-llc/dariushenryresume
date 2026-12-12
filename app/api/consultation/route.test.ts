@@ -12,7 +12,8 @@ const request = (body: unknown, headers: Record<string, string> = {}) => new Req
 });
 const form = (o: object = {}) => ({
   submission_id: '3f0c1d52-8a59-4c7e-9a55-0d4f1f2b7c11', first_name: 'Pat', last_name: 'Example', company: 'Example Cleaning', email: 'Pat@Example.com',
-  industry: 'commercial-cleaning', challenges: ['scheduling'], privacy: true, message: 'private words', ...o,
+  industry: 'commercial-cleaning', challenges: ['ai-integration'], privacy: true, message: 'private words about our new customer portal',
+  budget: 'monthly-2000', timeline: 'asap', ...o,
 });
 const emails = () => calls.filter((c) => c.url.includes('resend.com'));
 const rpcs = () => calls.filter((c) => c.url.includes('/rpc/')).map((c) => c.url.split('/rpc/')[1]);
@@ -46,7 +47,7 @@ describe('POST /api/consultation: saving', () => {
     expect([res.status, await res.json()]).toEqual([200, { ok: true }]);
     expect(rpcs()).toEqual(['marketing_consulting_submit', 'marketing_consulting_notified']);
     expect(calls[0].headers).toMatchObject({ apikey: KEY, authorization: `Bearer ${KEY}` });
-    expect(calls[0].body.p).toMatchObject({ email: 'pat@example.com', challenges: ['scheduling'], privacy_version: expect.any(String) });
+    expect(calls[0].body.p).toMatchObject({ email: 'pat@example.com', challenges: ['ai-integration'], inquiry_type: 'project', timeline: 'asap', privacy_version: expect.any(String) });
     expect(calls[0].body.p_client).toMatch(/^[0-9a-f]{32}$/);
     expect(JSON.stringify(calls)).not.toContain('203.0.113.7');
   });
@@ -118,10 +119,10 @@ describe('POST /api/consultation: emails', () => {
     production();
     await POST(request(form({ company: 'Ex\r\nBcc: victim@example.com', preferred_time: '10:00', time_zone: 'America/Chicago' })));
     const [owner, customer] = emails().map((e) => e.body);
-    expect(owner).toMatchObject({ to: ['owner@example.com'], reply_to: 'pat@example.com', subject: 'New Business Solutions Consultation Request — Ex Bcc: victim@example.com' });
-    for (const part of ['Pat Example', 'Commercial cleaning', 'Employee scheduling', 'private words', 'Central Time', 'not a booked meeting',
+    expect(owner).toMatchObject({ to: ['owner@example.com'], reply_to: 'pat@example.com', subject: 'New inquiry (project) — Ex Bcc: victim@example.com' });
+    for (const part of ['Pat Example', 'Commercial cleaning', 'AI integration', 'private words', 'Central Time', 'not a booked meeting',
       'https://admin.vexaos.io/admin/business-solutions/leads?lead=lead-1']) expect(owner.text).toContain(part);
-    expect(customer).toMatchObject({ to: ['pat@example.com'], subject: 'We’ve Received Your VexaOs Consultation Request' });
+    expect(customer).toMatchObject({ to: ['pat@example.com'], subject: 'We’ve Received Your Inquiry | VexaOs' });
     expect(JSON.stringify([customer.subject, customer.text])).not.toMatch(/Pat|victim|private words/);
     expect(new Set(emails().map((e) => e.headers['idempotency-key'])).size).toBe(2);
     expect(calls.at(-1)!.body.p_detail).toEqual({ internal: 'sent', customer: 'sent' });

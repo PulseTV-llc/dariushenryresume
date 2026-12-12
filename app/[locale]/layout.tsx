@@ -13,7 +13,7 @@ import { hasActiveProducts } from '@/lib/store/catalog';
 import { storeStrings } from '@/lib/store/strings';
 import { RememberVisit } from '@/components/business/Track';
 import { englishNav } from '@/lib/business/nav';
-import { BUSINESS, CONSULTATION } from '@/lib/business/routes';
+import { CONSULTATION, SERVICES_PATH } from '@/lib/business/routes';
 import { locateNodeLink } from '@/lib/locate-node/nav';
 
 // Inter covers Latin and Vietnamese. Thai gets its own face, loaded only when used.
@@ -46,7 +46,7 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
   const english = locale === 'en';
   const storeOpen = await hasActiveProducts();
 
-  // The other languages keep the navigation they had, plus a link to Business Solutions (which is in English only).
+  // The other languages keep the navigation they had, plus a link to the software development services (English only).
   const translated: NavGroup[] = [
     { label: nav.platform, href: L('/platform') },
     {
@@ -69,7 +69,7 @@ export default async function LocaleLayout(props: { children: React.ReactNode; p
     },
     // the store appears in the navigation only once a product is on sale
     ...(storeOpen ? [{ label: storeStrings(locale).nav, href: L('/store') }] : []),
-    { label: 'Business Solutions', href: BUSINESS, lang: 'en' },
+    { label: 'Software Development', href: SERVICES_PATH, lang: 'en' },
     { label: nav.about, href: L('/about') },
   ];
   const groups = english ? englishNav(translated, storeOpen) : translated;

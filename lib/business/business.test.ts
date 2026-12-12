@@ -7,23 +7,26 @@ import { MAX_AGE_MS, mergeVisit, readVisit } from './attribution';
 import { PARTNERSHIP, PROJECTS } from './config';
 import { availabilityText, callSlots, formatInZone, isTimeZone, validateConsultation, zoneName } from './consultation';
 import * as content from './content';
-import { BUSINESS_PATHS, THANK_YOU, consultationHref } from './routes';
+import * as services from './services';
+import { BUSINESS_PATHS } from './paths';
+import { THANK_YOU, consultationHref } from './routes';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 const base = {
   submission_id: '3f0c1d52-8a59-4c7e-9a55-0d4f1f2b7c11', first_name: ' Pat ', last_name: 'Example', company: 'Example  Cleaning', email: ' Pat@Example.com ',
-  industry: 'commercial-cleaning', challenges: ['scheduling', 'scheduling', 'nonsense'], privacy: true,
+  industry: 'commercial-cleaning', challenges: ['ai-integration', 'ai-integration', 'nonsense'], privacy: true,
+  budget: 'monthly-2000', timeline: '1-3-months', message: 'We need a customer portal for our cleaning crews.',
 };
 const errors = (o: object) => { const r = validateConsultation({ ...base, ...o }, NOW); return r.ok ? [] : Object.keys(r.errors); };
 
 describe('consultation rules', () => {
   it('cleans a minimal request and leaves the optional fields empty', () => {
     const r = validateConsultation(base, NOW);
-    expect(r).toMatchObject({ ok: true, value: { first_name: 'Pat', company: 'Example Cleaning', email: 'pat@example.com', challenges: ['scheduling'], phone: null, website: null, budget: null, message: null, time_zone: null } });
+    expect(r).toMatchObject({ ok: true, value: { first_name: 'Pat', company: 'Example Cleaning', email: 'pat@example.com', challenges: ['ai-integration'], phone: null, website: null, budget: 'monthly-2000', timeline: '1-3-months', inquiry_type: 'project', time_zone: null } });
   });
   it('requires every required field', () => {
     const r = validateConsultation({}, NOW);
-    expect(!r.ok && Object.keys(r.errors).sort()).toEqual(['challenges', 'company', 'email', 'first_name', 'industry', 'last_name', 'privacy', 'submission_id']);
+    expect(!r.ok && Object.keys(r.errors).sort()).toEqual(['budget', 'challenges', 'company', 'email', 'first_name', 'industry', 'last_name', 'message', 'privacy', 'submission_id', 'timeline']);
     expect(errors({ privacy: 'true' })).toEqual(['privacy']);
     expect(errors({ industry: 'constructor' })).toEqual(['industry']);   // not fooled by built-in property names
     expect(errors({ first_name: { a: 1 } })).toEqual(['first_name']);
@@ -120,24 +123,26 @@ describe('English-only pages', () => {
 });
 
 describe('what the pages promise', () => {
-  const all = JSON.stringify(content);
+  const all = JSON.stringify([content, services]);
   it('states the agreed price and every boundary', () => {
-    expect(PARTNERSHIP).toEqual({ monthly: 1000, onboarding: 1500, commitmentMonths: 3, technicalHours: 8, strategyMeetingMinutes: 45 });
-    expect(PROJECTS.map((p) => p.from)).toEqual([1500, 2500, 3000, 5000, null, null]);
+    expect(PARTNERSHIP).toEqual({ name: 'Dedicated Development Partner', monthly: 2000, hours: 20, additionalHourly: 100 });
+    expect(PROJECTS.map((p) => p.from)).toEqual([1500, 3000, 5000, null, null, null]);
     const limits = content.PARTNERSHIP_BOUNDARIES.join(' ');
-    for (const phrase of ['eight hours', 'separate from the eight-hour', 'do not automatically roll over', 'require your approval', 'quoted separately', 'not included', 'onsite', 'not a 24/7', 'service agreement', 'does not include unlimited']) expect(limits).toContain(phrase);
-    expect([content.PARTNERSHIP_INCLUDES.length, content.PARTNERSHIP_BOUNDARIES.length, content.FAQ.length, content.SERVICES.length, content.BUSINESS_INDUSTRY_LIST.length]).toEqual([11, 10, 12, 6, 6]);
+    for (const phrase of ['up to 20 hours', 'not unlimited', 'after you approve', '$100 per hour', 'quoted separately', 'undefined projects', 'not a 24/7', 'not included', 'service agreement']) expect(limits).toContain(phrase);
+    expect(content.PARTNERSHIP_INCLUDES.join(' ')).toContain('Additional approved development hours at $100 per hour');
+    expect([content.PARTNERSHIP_INCLUDES.length, content.PARTNERSHIP_BOUNDARIES.length, content.PARTNERSHIP_FAQ.length, services.SERVICE_LIST.length, content.BUSINESS_INDUSTRY_LIST.length]).toEqual([9, 7, 8, 11, 6]);
   });
   it('writes the brand correctly and makes no guarantees or invented claims', () => {
     expect(all).not.toMatch(/VexaOS|Vexaos|VEXAOS/);
     expect(all).not.toMatch(/\bguarantee|\b\d+%|trusted by|award|testimonial|24\/7 support|unlimited (support|hours|revisions)/i);
   });
   it('never presents our own projects as client work', () => {
-    expect(content.WORK.map((w) => w.slug)).toEqual(['voyakin', 'formyq', 'shyftgrid', 'industrial-iot']);
-    for (const w of content.WORK) expect(w.kind, w.name).toMatch(/^(Founder-led product|Affiliated business|Internally developed platform|VexaOs platform)$/);
+    expect(content.WORK.map((w) => w.slug)).toEqual(['voyakin', 'shyftgrid', 'industrial-iot', 'formyq']);
+    for (const w of content.WORK) expect(w.kind, w.name).toMatch(/^(Founder-built product|Affiliated business|VexaOs platform)$/);
+    for (const sv of services.SERVICE_LIST) if (sv.proof) expect(content.WORK.map((w) => w.slug), sv.slug).toContain(sv.proof);
     expect(content.WORK.find((w) => w.slug === 'shyftgrid')!.planned).toContain('not yet released');
   });
   it('builds consultation links', () => {
-    expect([consultationHref(), consultationHref({ interest: 'partnership' })]).toEqual(['/consultation', '/consultation?interest=partnership']);
+    expect([consultationHref(), consultationHref({ interest: 'partnership' }), consultationHref({ type: 'agency' })]).toEqual(['/consultation', '/consultation?interest=partnership', '/consultation?type=agency']);
   });
 });

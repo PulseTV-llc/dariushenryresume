@@ -8,27 +8,44 @@ import { CALL_HOURS, CONSULTATION_MINUTES } from './config';
 /** Bump when the privacy notice changes in a way that matters; stored with every request. */
 export const PRIVACY_VERSION = '2026-12-01';
 
+/** What the visitor is asking about. The agency form sends `agency`; the project form lets the visitor choose. */
+export const INQUIRY_OPTIONS = {
+  project: 'A software project',
+  partnership: 'A monthly development partnership',
+  agency: 'An agency partnership',
+} as const;
+
+/** Company type. The first-release keys stay valid in the database for older requests. */
 export const INDUSTRY_OPTIONS = {
-  'commercial-cleaning': 'Commercial cleaning and janitorial',
-  'property-management': 'Property management',
-  manufacturing: 'Manufacturing and industrial',
-  staffing: 'Staffing and workforce management',
-  hospitality: 'Restaurants and hospitality',
+  'digital-agency': 'Digital or marketing agency',
+  'creative-agency': 'Creative, design or web agency',
+  'technology-consulting': 'Technology consulting firm',
+  'software-company': 'Software or SaaS company',
   'professional-services': 'Professional services',
+  'retail-ecommerce': 'Retail and e-commerce',
+  manufacturing: 'Manufacturing and industrial',
+  'property-management': 'Property management',
+  'commercial-cleaning': 'Commercial cleaning and facility services',
+  hospitality: 'Restaurants and hospitality',
+  staffing: 'Staffing and workforce management',
   other: 'Other',
 } as const;
 
+/** Services of interest (stored in the `challenges` column). Keys are service slugs where there is one. */
 export const CHALLENGE_OPTIONS = {
-  'manual-admin': 'Too much manual administrative work',
-  scheduling: 'Employee scheduling',
-  'customer-management': 'Customer management',
-  reporting: 'Reporting and analytics',
-  'disconnected-systems': 'Disconnected software systems',
-  'custom-software': 'Custom software requirements',
-  'ai-automation': 'AI and automation',
-  'ongoing-support': 'Ongoing technology support',
-  'industrial-iot': 'Industrial IoT and monitoring',
-  other: 'Other',
+  'custom-software-development': 'Custom software development',
+  'mobile-app-development': 'iOS and Android apps',
+  'web-application-development': 'Web application development',
+  'ai-integration': 'AI integration',
+  'business-process-automation': 'Business process automation',
+  'saas-development': 'SaaS platform development',
+  'api-integrations': 'APIs and integrations',
+  'admin-dashboards': 'Admin dashboards',
+  'database-cloud-infrastructure': 'Database and cloud infrastructure',
+  'industrial-iot': 'Industrial IoT',
+  'white-label-development': 'White-label development',
+  'maintenance-support': 'Maintenance of existing software',
+  other: 'Something else',
 } as const;
 
 export const EMPLOYEE_OPTIONS = {
@@ -37,8 +54,20 @@ export const EMPLOYEE_OPTIONS = {
 } as const;
 
 export const BUDGET_OPTIONS = {
-  'under-1000': 'Under $1,000', '1000-2500': '$1,000–$2,500', '2500-5000': '$2,500–$5,000',
-  '5000-10000': '$5,000–$10,000', '10000+': '$10,000+', unsure: 'Not sure yet',
+  'monthly-2000': '$2,000 per month (development partnership)',
+  'under-5000': 'Project under $5,000',
+  '5000-15000': 'Project $5,000–$15,000',
+  '15000-50000': 'Project $15,000–$50,000',
+  '50000+': 'Project $50,000+',
+  unsure: 'Not sure yet',
+} as const;
+
+export const TIMELINE_OPTIONS = {
+  asap: 'As soon as possible',
+  '1-month': 'Within a month',
+  '1-3-months': 'In 1–3 months',
+  '3-6-months': 'In 3–6 months',
+  exploring: 'Just exploring',
 } as const;
 
 export const TIME_ZONES: Record<string, string> = {
@@ -47,13 +76,13 @@ export const TIME_ZONES: Record<string, string> = {
   'Pacific/Honolulu': 'Hawaii Time',
 };
 
-export const LIMITS = { name: 80, company: 160, phone: 40, website: 200, message: 2000 } as const;
+export const LIMITS = { name: 80, company: 160, phone: 40, website: 200, message: 2000, messageMin: 20 } as const;
 /** How far ahead a preferred date may be. */
 export const MAX_DAYS_AHEAD = 120;
 
 export type FieldName =
-  | 'first_name' | 'last_name' | 'company' | 'email' | 'industry' | 'challenges' | 'phone' | 'website'
-  | 'preferred_date' | 'preferred_time' | 'time_zone' | 'message' | 'privacy' | 'submission_id';
+  | 'inquiry_type' | 'first_name' | 'last_name' | 'company' | 'email' | 'industry' | 'challenges' | 'budget' | 'timeline'
+  | 'phone' | 'website' | 'preferred_date' | 'preferred_time' | 'time_zone' | 'message' | 'privacy' | 'submission_id';
 export type FieldErrors = Partial<Record<FieldName, string>>;
 
 export interface Attribution {
@@ -64,14 +93,16 @@ export const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'ut
 
 export interface ConsultationRequest {
   submission_id: string;
+  inquiry_type: keyof typeof INQUIRY_OPTIONS;
+  timeline: keyof typeof TIMELINE_OPTIONS;
   first_name: string; last_name: string; company: string; email: string;
   industry: keyof typeof INDUSTRY_OPTIONS;
   challenges: (keyof typeof CHALLENGE_OPTIONS)[];
   phone: string | null; website: string | null;
   employees: keyof typeof EMPLOYEE_OPTIONS | null;
-  budget: keyof typeof BUDGET_OPTIONS | null;
+  budget: keyof typeof BUDGET_OPTIONS;
   preferred_date: string | null; preferred_time: string | null; time_zone: string | null;
-  message: string | null; interest: string | null;
+  message: string; interest: string | null;
   attribution: Attribution;
 }
 
@@ -136,15 +167,20 @@ export function validateConsultation(input: Record<string, unknown>, now = new D
   };
   const first_name = required('first_name', 'first name', LIMITS.name);
   const last_name = required('last_name', 'last name', LIMITS.name);
-  const company = required('company', 'business name', LIMITS.company);
+  const company = required('company', 'company name', LIMITS.company);
+  const inquiry_type = pick(input.inquiry_type, INQUIRY_OPTIONS) ?? 'project';
 
   const email = cleanEmail(input.email);
   if (!email) errors.email = 'Enter a valid email address, such as name@company.com.';
   const industry = pick(input.industry, INDUSTRY_OPTIONS);
-  if (!industry) errors.industry = 'Choose your industry.';
+  if (!industry) errors.industry = 'Choose your type of company.';
   const challenges = Array.isArray(input.challenges)
     ? Array.from(new Set(input.challenges.map((c) => pick(c, CHALLENGE_OPTIONS)).filter((c): c is keyof typeof CHALLENGE_OPTIONS => !!c))) : [];
-  if (!challenges.length) errors.challenges = 'Choose at least one business challenge.';
+  if (!challenges.length) errors.challenges = 'Choose at least one service.';
+  const budget = pick(input.budget, BUDGET_OPTIONS);
+  if (!budget) errors.budget = 'Choose an estimated budget, or “Not sure yet”.';
+  const timeline = pick(input.timeline, TIMELINE_OPTIONS);
+  if (!timeline) errors.timeline = 'Choose when you would like to start.';
 
   const phone = line(input.phone);
   if (phone && (phone.length > LIMITS.phone || !/^[0-9+().\-\s]*(?:(?:x|ext\.?)\s*\d+)?$/i.test(phone) || phone.replace(/\D/g, '').length < 7)) {
@@ -155,7 +191,8 @@ export function validateConsultation(input: Record<string, unknown>, now = new D
   if (rawWebsite && (!website || website.length > LIMITS.website)) errors.website = 'Enter a web address such as company.com, or leave it blank.';
 
   const message = block(input.message);
-  if (message.length > LIMITS.message) errors.message = `Keep this under ${LIMITS.message.toLocaleString('en-US')} characters.`;
+  if (message.length < LIMITS.messageMin) errors.message = 'Tell us a little about the project (at least a sentence or two).';
+  else if (message.length > LIMITS.message) errors.message = `Keep this under ${LIMITS.message.toLocaleString('en-US')} characters.`;
 
   const preferred_date = line(input.preferred_date) || null;
   const preferred_time = line(input.preferred_time) || null;
@@ -176,14 +213,14 @@ export function validateConsultation(input: Record<string, unknown>, now = new D
   const submission_id = typeof input.submission_id === 'string' && UUID.test(input.submission_id) ? input.submission_id.toLowerCase() : '';
   if (!submission_id) errors.submission_id = 'Refresh the page and try again.';
 
-  if (Object.keys(errors).length || !email || !industry) return { ok: false, errors };
+  if (Object.keys(errors).length || !email || !industry || !budget || !timeline) return { ok: false, errors };
   const interest = line(input.interest);
   return {
     ok: true,
     value: {
-      submission_id, first_name, last_name, company, email, industry, challenges, website, preferred_date, preferred_time,
-      phone: phone || null, message: message || null, time_zone: rawZone,
-      employees: pick(input.employees, EMPLOYEE_OPTIONS), budget: pick(input.budget, BUDGET_OPTIONS),
+      submission_id, inquiry_type, timeline, budget, message, first_name, last_name, company, email, industry, challenges, website,
+      preferred_date, preferred_time, phone: phone || null, time_zone: rawZone,
+      employees: pick(input.employees, EMPLOYEE_OPTIONS),
       interest: /^[a-z0-9-]{1,60}$/.test(interest) ? interest : null,
       attribution: cleanAttribution(input.attribution),
     },

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Loader2, LogOut, RefreshCw } from 'lucide-react';
 import { BTN_QUIET, CARD, SignIn, type Me } from '@/components/store-admin/StoreAdmin';
 import {
-  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, formatInZone, isTimeZone, zoneName,
+  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, INQUIRY_OPTIONS, TIMELINE_OPTIONS, formatInZone, isTimeZone, zoneName,
 } from '@/lib/business/consultation';
 import { adminClient, call } from '@/lib/store/admin-client';
 import { storeConfigured } from '@/lib/store/config';
@@ -20,6 +20,7 @@ interface Row { id: string; status: string; first_name: string; last_name: strin
 interface Activity { id: number; kind: string; created_at: string; detail: Record<string, unknown> }
 interface Lead extends Row {
   phone: string | null; website: string | null; employees: string | null; budget: string | null; challenges: string[]; message: string | null;
+  inquiry_type?: string | null; timeline?: string | null;
   interest: string | null; preferred_date: string | null; preferred_time: string | null; time_zone: string | null; preferred_at: string | null;
   attribution: Record<string, string>; privacy_version: string | null; privacy_ack_at: string | null; activities: Activity[];
 }
@@ -72,15 +73,17 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
             <Item name="Email"><a className="text-blue-700 underline" href={`mailto:${lead.email}`}>{lead.email}</a></Item>
             <Item name="Phone">{lead.phone}</Item>
             <Item name="Website">{lead.website && /^https?:\/\//.test(lead.website) && <a className="text-blue-700 underline" href={lead.website} target="_blank" rel="noopener noreferrer nofollow">{lead.website}</a>}</Item>
-            <Item name="Industry">{label(INDUSTRY_OPTIONS, lead.industry)}</Item>
+            <Item name="Company type">{label(INDUSTRY_OPTIONS, lead.industry)}</Item>
             <Item name="Employees">{label(EMPLOYEE_OPTIONS, lead.employees)}</Item>
           </dl>
         </section>
         <section className={CARD}>
           <h3 className="font-semibold">Request</h3>
           <dl className="mt-4 grid gap-4">
-            <Item name="Challenges">{lead.challenges.map((c) => label(CHALLENGE_OPTIONS, c)).join('\n')}</Item>
+            <Item name="Looking for">{label(INQUIRY_OPTIONS, lead.inquiry_type)}</Item>
+            <Item name="Services">{lead.challenges.map((c) => label(CHALLENGE_OPTIONS, c)).join('\n')}</Item>
             <Item name="Budget">{label(BUDGET_OPTIONS, lead.budget)}</Item>
+            <Item name="Timeline">{label(TIMELINE_OPTIONS, lead.timeline)}</Item>
             <Item name="Preferred time (not booked)"><Availability r={lead} /></Item>
             <Item name="Interested in">{lead.interest}</Item>
           </dl>
@@ -110,7 +113,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
                       <Item name="Business">{String(a.detail.company ?? '')}</Item>
                       <Item name="Phone">{String(a.detail.phone ?? '')}</Item>
                       <Item name="Website">{String(a.detail.website ?? '')}</Item>
-                      <Item name="Challenges">{Array.isArray(a.detail.challenges) ? a.detail.challenges.map((c) => label(CHALLENGE_OPTIONS, c)).join(', ') : ''}</Item>
+                      <Item name="Services">{Array.isArray(a.detail.challenges) ? a.detail.challenges.map((c) => label(CHALLENGE_OPTIONS, c)).join(', ') : ''}</Item>
                       <Item name="Budget">{label(BUDGET_OPTIONS, a.detail.budget)}</Item>
                       <Item name="Preferred time (not booked)"><Availability r={a.detail} /></Item>
                       <Item name="Additional information">{String(a.detail.message ?? '')}</Item>

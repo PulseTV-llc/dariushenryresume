@@ -33,12 +33,16 @@ const nextConfig = {
     const gone = (source, destination) => ({ source, destination, statusCode: 301 });
     const moved = (source, destination) => ({ source, destination, statusCode: 301 });
     return [
+      // Development services repositioning (2026-12): the first-release pages moved
+      moved('/business-solutions', '/services'),
+      moved('/our-work', '/portfolio'),
+
       // Resume / portfolio
       gone('/about/founder', '/about'),
-      gone('/ai-solutions', '/'),
-      gone('/case-studies', '/'),
-      gone('/case-studies/:slug', '/'),
-      gone('/case-study-shyftgrid', '/'),
+      gone('/ai-solutions', '/services/ai-integration'),
+      gone('/case-studies', '/portfolio'),
+      gone('/case-studies/:slug', '/portfolio'),
+      gone('/case-study-shyftgrid', '/portfolio'),
       gone('/blog', '/'),
       gone('/blog/:slug', '/'),
 
@@ -61,7 +65,7 @@ const nextConfig = {
       moved('/platform/modules/:slug', '/products'),
       moved('/hardware', '/products'),
       moved('/how-it-works', '/platform'),
-      moved('/pricing', '/contact'),
+      moved('/pricing', '/development-partnership'),
       moved('/blueprint', '/contact'),
       moved('/demo', '/contact'),
       moved('/global/:market', '/'),

@@ -27,7 +27,7 @@ export default async function Page(props: { params: Promise<{ locale: string }> 
       <div className="mx-auto max-w-3xl">
         <h1 className="text-4xl font-bold tracking-tight text-slate-950">Privacy Notice</h1>
         <p className="mt-3 text-base text-slate-600">Last updated {updated}</p>
-        <p className="mt-6">This notice covers the website at www.vexaos.io, including its Business Solutions pages. The VexaOs monitoring apps and client projects may have their own terms.</p>
+        <p className="mt-6">This notice covers the website at www.vexaos.io, including its software development services pages. The VexaOs monitoring apps and client projects may have their own terms.</p>
 
         <Part title="Information you give us">
           <p>When you send a form, we collect what you enter. Depending on the form, this may include:</p>

@@ -1,51 +1,36 @@
 import type { NavGroup, NavItem } from '@/components/site/SiteNav';
-import { BUSINESS, BUSINESS_INDUSTRIES, COMMERCIAL_CLEANING, OUR_WORK } from './routes';
+import { AGENCY_PATH, PARTNERSHIP_PATH, PORTFOLIO, SERVICES_PATH, serviceHref } from './routes';
+import { SERVICE_LIST } from './services';
 
 /**
- * The English navigation: both divisions side by side. `current` is the navigation every other language uses. All of
- * its platform, product, solution and store links are kept, inside the Industrial IoT menu.
+ * The English navigation: Home, Services, Development Partnerships, Agency Partners, Portfolio, About, Contact.
+ * `current` is the navigation every other language uses. Its platform, product and solution links are kept, inside the
+ * Industrial IoT column of the Services menu, so every IoT product stays one click away.
  */
 export function englishNav(current: NavGroup[], storeOpen: boolean): NavGroup[] {
-  const at = (href: string) => current.find((g) => g.href === href)!;
-  const platform: NavItem[] = [
-    { href: '/platform', label: 'How the platform works' },
-    { href: '/products', label: 'All products' },
-    { href: '/solutions', label: 'All solutions' },
-    ...(storeOpen ? [{ href: '/store', label: 'Store' }] : []),
-    { href: '/contact', label: 'Book a demo' },
-  ];
-  // Short entries: these panels are for scanning.
+  const at = (href: string) => current.find((g) => g.href === href);
   const brief = (items: NavItem[] = []) => items.map(({ href, label, badge }) => ({ href, label, badge }));
+  const iot: NavItem[] = [
+    { href: serviceHref('industrial-iot'), label: 'Industrial IoT services' },
+    { href: '/platform', label: 'How the platform works' },
+    ...brief(at('/products')?.items),
+    { href: '/solutions', label: 'IoT solutions by industry' },
+    ...(storeOpen ? [{ href: '/store', label: 'Store' }] : []),
+  ];
+  const software = SERVICE_LIST.filter((s) => s.slug !== 'industrial-iot' && s.slug !== 'white-label-development');
   return [
+    { label: 'Home', href: '/', exact: true },
     {
-      label: 'Industrial IoT', href: '/platform', match: ['/platform', '/products', '/solutions', '/store', '/locate-node'],
+      label: 'Services', href: SERVICES_PATH, match: [SERVICES_PATH, '/platform', '/products', '/solutions', '/store', '/locate-node', '/business-solutions'],
       columns: [
-        { title: 'Platform', items: platform },
-        { title: 'Products', items: brief(at('/products').items) },
-        { title: 'Solutions', items: brief(at('/solutions').items) },
+        { title: 'Software development', items: [...software.slice(0, 5).map((s) => ({ href: serviceHref(s.slug), label: s.name })), { href: SERVICES_PATH, label: 'All services' }] },
+        { title: 'Integration and growth', items: [...software.slice(5).map((s) => ({ href: serviceHref(s.slug), label: s.name })), { href: serviceHref('white-label-development'), label: 'White-label development' }] },
+        { title: 'Industrial IoT', items: iot },
       ],
     },
-    {
-      label: 'Business Solutions', href: BUSINESS, exact: true,
-      items: [
-        { href: BUSINESS, label: 'Overview' },
-        { href: `${BUSINESS}#business-automation`, label: 'Business Automation' },
-        { href: `${BUSINESS}#custom-software`, label: 'Custom Software Development' },
-        { href: `${BUSINESS}#systems-integration`, label: 'Systems Integration' },
-        { href: `${BUSINESS}#technology-consulting`, label: 'Technology Consulting' },
-        { href: `${BUSINESS}#partnership`, label: 'Monthly Partnership' },
-        { href: BUSINESS_INDUSTRIES, label: 'Industries We Serve' },
-      ],
-    },
-    {
-      label: 'Industries', href: BUSINESS_INDUSTRIES,
-      items: [
-        { href: COMMERCIAL_CLEANING, label: 'Commercial Cleaning' },
-        { href: BUSINESS_INDUSTRIES, label: 'All Business Solutions industries' },
-        { href: '/solutions', label: 'Industrial IoT by industry' },
-      ],
-    },
-    { label: 'Our Work', href: OUR_WORK },
+    { label: 'Development Partnerships', href: PARTNERSHIP_PATH },
+    { label: 'Agency Partners', href: AGENCY_PATH },
+    { label: 'Portfolio', href: PORTFOLIO },
     { label: 'About', href: '/about' },
     { label: 'Contact', href: '/contact' },
   ];

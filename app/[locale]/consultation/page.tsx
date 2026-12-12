@@ -8,10 +8,10 @@ import { CONSULTATION } from '@/lib/business/routes';
 import { businessMeta } from '@/lib/business/seo';
 import { CONTACT_EMAIL } from '@/lib/site';
 
-export const metadata = businessMeta(CONSULTATION, 'Book a Free Technology Consultation | VexaOs',
-  `Request a free ${CONSULTATION_MINUTES}-minute consultation about workflow automation, custom software, systems integration or ongoing technology support for your business.`);
+export const metadata = businessMeta(CONSULTATION, 'Book a Free Software Development Consultation | VexaOs',
+  `Request a free ${CONSULTATION_MINUTES}-minute consultation about custom software, mobile apps, AI integration, automation or a monthly development partnership.`);
 
-const EXPECT = ['Talk about how your business runs today', 'Identify potential technology improvements', 'Decide whether VexaOs is the right partner'];
+const EXPECT = ['Talk through what you want to build', 'Get a clear recommendation: partnership or project', 'Decide whether VexaOs is the right partner'];
 
 export default async function Page(props: { params: Promise<{ locale: string }> }) {
   if ((await props.params).locale !== 'en') notFound();
@@ -21,9 +21,9 @@ export default async function Page(props: { params: Promise<{ locale: string }> 
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Label>Free {CONSULTATION_MINUTES}-minute consultation</Label>
-          <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.1] tracking-tight text-slate-950">Let’s Discover What Better Technology Could Do for Your Business.</h1>
+          <h1 className="mt-4 text-balance text-4xl font-bold leading-[1.1] tracking-tight text-slate-950">Tell Us What You Want to Build.</h1>
           <p className="mt-5 text-lg leading-relaxed text-slate-600">
-            Schedule a complimentary {CONSULTATION_MINUTES}-minute discovery consultation. We’ll discuss your current operations, identify potential technology improvements and determine whether VexaOs is the right partner for your business.
+            Request a complimentary {CONSULTATION_MINUTES}-minute consultation. We’ll discuss your project, your current systems and whether a monthly development partnership or a scoped project fits better.
           </p>
           <p className="mt-4 text-lg font-medium leading-relaxed text-slate-900">No obligation. No unnecessary technical jargon. Just a practical conversation about your business.</p>
           <div className="mt-8 hidden border-t border-slate-300 pt-6 lg:block">

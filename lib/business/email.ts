@@ -11,7 +11,7 @@
  *   CONSULTATION_CONFIRMATION_EMAIL=on   also send the customer confirmation (off unless it is exactly "on")
  */
 import {
-  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, availabilityText, type ConsultationRequest,
+  BUDGET_OPTIONS, CHALLENGE_OPTIONS, EMPLOYEE_OPTIONS, INDUSTRY_OPTIONS, INQUIRY_OPTIONS, TIMELINE_OPTIONS, availabilityText, type ConsultationRequest,
 } from './consultation';
 
 type Env = Record<string, string | undefined>;
@@ -28,22 +28,24 @@ export function internalMessage(r: ConsultationRequest, id: string, repeated: bo
     to,
     key: `consultation-internal-${r.submission_id}`,
     replyTo: r.email,
-    subject: `New Business Solutions Consultation Request — ${r.company}`.replace(/[\r\n]+/g, ' '),
+    subject: `New inquiry (${r.inquiry_type === 'agency' ? 'agency partner' : r.inquiry_type}) — ${r.company}`.replace(/[\r\n]+/g, ' '),
     text: [
       ...(repeated ? ['This prospect already has an open lead. This new request has been added to its history.', ''] : []),
+      row('Looking for', INQUIRY_OPTIONS[r.inquiry_type]),
       row('Name', `${r.first_name} ${r.last_name}`),
       row('Company', r.company),
-      row('Industry', INDUSTRY_OPTIONS[r.industry]),
-      row('Challenges', r.challenges.map((c) => CHALLENGE_OPTIONS[c]).join('; ')),
+      row('Company type', INDUSTRY_OPTIONS[r.industry]),
+      row('Services', r.challenges.map((c) => CHALLENGE_OPTIONS[c]).join('; ')),
       '',
       row('Email', r.email),
       row('Phone', r.phone),
       row('Website', r.website),
       row('Employees', r.employees && EMPLOYEE_OPTIONS[r.employees]),
-      row('Budget', r.budget && BUDGET_OPTIONS[r.budget]),
+      row('Budget', BUDGET_OPTIONS[r.budget]),
+      row('Timeline', TIMELINE_OPTIONS[r.timeline]),
       row('Requested availability (not a booked meeting)', availabilityText(r)),
       '',
-      'Additional information:',
+      'Project description:',
       r.message || 'Not given',
       '',
       `Open the record (sign-in required): ${leadUrl(id, env)}`,
@@ -56,13 +58,13 @@ export function customerMessage(r: Pick<ConsultationRequest, 'email' | 'submissi
   return {
     to: r.email,
     key: `consultation-customer-${r.submission_id}`,
-    subject: 'We’ve Received Your VexaOs Consultation Request',
+    subject: 'We’ve Received Your Inquiry | VexaOs',
     text: [
-      'Thank you for reaching out to VexaOs Business Solutions.',
-      'We’ve received your consultation request and look forward to learning more about your business, your current technology and the opportunities to improve your operations.',
-      'Our team will contact you to confirm the next steps.',
-      'We appreciate your interest in VexaOs.',
-      'VexaOs Business Solutions',
+      'Thank you for reaching out to VexaOs.',
+      'We’ve received your inquiry and look forward to learning more about what you want to build.',
+      'We will reply by email to arrange a consultation. No meeting is scheduled until we have agreed a time with you.',
+      'VexaOs',
+      'Your Vision. Our Technology.',
     ].join('\n\n'),
   };
 }

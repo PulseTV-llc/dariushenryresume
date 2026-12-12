@@ -15,6 +15,9 @@ M=20261201090000_consulting_leads
 run -f test-bootstrap.sql
 run -f "$M.sql"
 run -f "$M.sql" 2>/dev/null          # applying it twice is safe
+N=20261212090000_development_inquiries
+run -f "$N.sql"
+run -f "$N.sql" 2>/dev/null
 if ! run -f test.sql >"$DIR/out" 2>&1; then
   grep -E 'ERROR|FAILED' "$DIR/out" >&2; echo "DATABASE TESTS FAILED" >&2; exit 1
 fi

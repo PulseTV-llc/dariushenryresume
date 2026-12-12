@@ -3,7 +3,7 @@ import { isLocale } from '@/lib/i18n/config';
 import { localeSitemapXml, sitemapLocales } from '@/lib/i18n/sitemap';
 import { getCatalog } from '@/lib/store/catalog';
 import { LOCATE_NODE_PATH, LOCATE_NODE_SLUG } from '@/lib/locate-node/strings';
-import { BUSINESS_PATHS } from '@/lib/business/routes';
+import { BUSINESS_PATHS } from '@/lib/business/paths';
 import { INDEX_MACHINE_DRAFTS } from '../../metadata';
 
 export const revalidate = 3600;

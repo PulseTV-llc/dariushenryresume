@@ -1,24 +1,22 @@
-/** Paths of the Business Solutions pages. They exist in English only (see ENGLISH_ONLY in lib/i18n/config.ts). */
-export const BUSINESS = '/business-solutions';
-export const BUSINESS_INDUSTRIES = '/business-solutions/industries';
-export const COMMERCIAL_CLEANING = '/business-solutions/industries/commercial-cleaning';
-export const OUR_WORK = '/our-work';
+/** Paths of the English-only development services pages (see ENGLISH_ONLY in lib/i18n/config.ts). */
+export const SERVICES_PATH = '/services';
+export const PARTNERSHIP_PATH = '/development-partnership';
+export const AGENCY_PATH = '/agency-partners';
+export const PORTFOLIO = '/portfolio';
 export const CONSULTATION = '/consultation';
 export const THANK_YOU = '/consultation/thank-you';
 export const PRIVACY = '/privacy';
+/** Industry pages from the first release. Still published, linked from the footer and the services page. */
+export const BUSINESS_INDUSTRIES = '/business-solutions/industries';
+export const COMMERCIAL_CLEANING = '/business-solutions/industries/commercial-cleaning';
 
-/** Listed in the English sitemap. The thank-you page is deliberately left out (noindex). */
-export const BUSINESS_PATHS: { path: string; priority: number }[] = [
-  { path: BUSINESS, priority: 0.9 },
-  { path: COMMERCIAL_CLEANING, priority: 0.9 },
-  { path: BUSINESS_INDUSTRIES, priority: 0.7 },
-  { path: CONSULTATION, priority: 0.8 },
-  { path: OUR_WORK, priority: 0.7 },
-  { path: PRIVACY, priority: 0.2 },
-];
+export const serviceHref = (slug: string) => `${SERVICES_PATH}/${slug}`;
 
-/** A link to the consultation form that remembers what the visitor was reading about. */
-export function consultationHref(o: { interest?: string; industry?: string } = {}): string {
+/** Inquiry types: which form the visitor is filling in. */
+export type InquiryKind = 'project' | 'partnership' | 'agency';
+
+/** A link to the inquiry form that remembers what the visitor was reading about. */
+export function consultationHref(o: { interest?: string; industry?: string; type?: InquiryKind } = {}): string {
   const q = new URLSearchParams(Object.entries(o).filter(([, v]) => v) as [string, string][]).toString();
   return q ? `${CONSULTATION}?${q}` : CONSULTATION;
 }

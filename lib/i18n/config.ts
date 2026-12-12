@@ -97,10 +97,10 @@ export const isLocale = (v: string | undefined | null): v is Locale =>
   !!v && (LOCALES as readonly string[]).includes(v);
 
 /**
- * Pages that exist in English only (Business Solutions serves American businesses). They have one URL, with no locale
+ * Pages that exist in English only (the development services pages). They have one URL, with no locale
  * prefix and no hreflang, and the middleware never moves a visitor from them to another language.
  */
-export const ENGLISH_ONLY = ['/business-solutions', '/consultation', '/our-work', '/privacy'] as const;
+export const ENGLISH_ONLY = ['/services', '/development-partnership', '/agency-partners', '/portfolio', '/business-solutions', '/consultation', '/our-work', '/privacy'] as const;
 /** `path` has no locale prefix (see stripLocale). A query or hash is allowed. */
 export const isEnglishOnly = (path: string): boolean => {
   const bare = path.split(/[?#]/)[0];

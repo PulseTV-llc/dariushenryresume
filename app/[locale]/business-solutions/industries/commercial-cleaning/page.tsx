@@ -2,15 +2,15 @@ import { notFound } from 'next/navigation';
 import { Check } from 'lucide-react';
 import { TrackPage } from '@/components/business/Track';
 import { Band, Breadcrumbs, CARD, ClosingBand, ConsultButton, FaqList, Heading, JsonLd, Label, LinkButton } from '@/components/business/ui';
-import { PARTNERSHIP as P, inWords, usd } from '@/lib/business/config';
+import { PARTNERSHIP as P, usd } from '@/lib/business/config';
 import { CLEANING } from '@/lib/business/content';
-import { BUSINESS, BUSINESS_INDUSTRIES, COMMERCIAL_CLEANING } from '@/lib/business/routes';
+import { SERVICES_PATH as BUSINESS, BUSINESS_INDUSTRIES, COMMERCIAL_CLEANING, PARTNERSHIP_PATH } from '@/lib/business/routes';
 import { breadcrumbSchema, businessMeta, faqSchema, serviceSchema } from '@/lib/business/seo';
 
 const DESCRIPTION = 'Simplify employee scheduling, inspections, customer management and administrative workflows with intelligent technology solutions built for commercial cleaning businesses.';
 export const metadata = businessMeta(COMMERCIAL_CLEANING, 'Commercial Cleaning Business Automation & Software | VexaOs', DESCRIPTION);
 const CRUMBS = [
-  { name: 'Home', path: '/' }, { name: 'Business Solutions', path: BUSINESS },
+  { name: 'Home', path: '/' }, { name: 'Services', path: BUSINESS },
   { name: 'Industries', path: BUSINESS_INDUSTRIES }, { name: 'Commercial Cleaning', path: COMMERCIAL_CLEANING },
 ];
 const INDUSTRY = 'commercial-cleaning';
@@ -82,15 +82,15 @@ export default async function Page(props: { params: Promise<{ locale: string }> 
       <Band>
         <div className={`${CARD} grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_auto] lg:items-center`}>
           <div>
-            <Label>Monthly partnership</Label>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">A technology partner for {usd(P.monthly)} per month</h2>
+            <Label>Development partnership</Label>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">A development partner for {usd(P.monthly)} per month</h2>
             <p className="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
-              Includes up to {inWords(P.technicalHours)} hours of technical work and one strategy meeting each month. There is an initial {inWords(P.commitmentMonths)}-month commitment and a one-time {usd(P.onboarding)} onboarding fee. Larger builds are quoted separately.
+              Includes up to {P.hours} hours of development each month, with additional approved hours at {usd(P.additionalHourly)} per hour. Larger builds are quoted separately.
             </p>
           </div>
           <div className="flex flex-col gap-3">
-            <ConsultButton placement="cleaning_partnership" interest="partnership" industry={INDUSTRY}>Become a VexaOs Partner</ConsultButton>
-            <LinkButton href={`${BUSINESS}#partnership`}>See What’s Included</LinkButton>
+            <ConsultButton placement="cleaning_partnership" interest="partnership" type="partnership" industry={INDUSTRY}>Start a Partnership</ConsultButton>
+            <LinkButton href={PARTNERSHIP_PATH}>See What’s Included</LinkButton>
           </div>
         </div>
       </Band>

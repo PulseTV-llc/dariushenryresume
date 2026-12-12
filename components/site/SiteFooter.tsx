@@ -4,7 +4,7 @@ import type { Content } from '@/lib/i18n/content';
 import { formatYear } from '@/lib/i18n/format';
 import { INDUSTRIES, PRODUCTS, RESTAURANT_OS_HREF, industryHref, productHref } from '@/lib/site';
 import type { LocateNodeLink } from '@/lib/locate-node/nav';
-import { BUSINESS, COMMERCIAL_CLEANING, CONSULTATION, OUR_WORK, PRIVACY } from '@/lib/business/routes';
+import { AGENCY_PATH, COMMERCIAL_CLEANING, CONSULTATION, PARTNERSHIP_PATH, PORTFOLIO, PRIVACY, SERVICES_PATH } from '@/lib/business/routes';
 import VexaLogo from './VexaLogo';
 import RegionContacts from './RegionContacts';
 import { ContactLines } from './PageView';
@@ -26,13 +26,14 @@ export default function SiteFooter({ locale, c, locateNode = null }: { locale: L
       ],
     },
     {
-      title: 'Business Solutions',
+      title: 'Software Development',
       lang: 'en',
       links: [
-        { href: BUSINESS, label: 'Overview' },
-        { href: `${BUSINESS}#partnership`, label: 'Monthly Partnership' },
+        { href: SERVICES_PATH, label: 'All services' },
+        { href: PARTNERSHIP_PATH, label: 'Development Partnerships' },
+        { href: AGENCY_PATH, label: 'Agency Partners' },
+        { href: PORTFOLIO, label: 'Portfolio' },
         { href: COMMERCIAL_CLEANING, label: 'Commercial Cleaning' },
-        { href: OUR_WORK, label: 'Our Work' },
         { href: CONSULTATION, label: 'Free Consultation' },
       ],
     },
