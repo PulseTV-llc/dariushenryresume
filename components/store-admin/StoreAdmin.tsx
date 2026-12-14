@@ -24,7 +24,8 @@ export const BTN = 'inline-flex h-11 items-center justify-center gap-2 rounded-x
 export const BTN_QUIET = 'inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-50';
 export const CARD = 'rounded-2xl border border-slate-200 bg-white p-4 sm:p-5';
 
-function SignIn({ onDone, denied }: { onDone: () => void; denied: string | null }) {
+/** Also used by the Business Solutions leads page. */
+export function SignIn({ onDone, denied, title = 'VexaOs Store admin' }: { onDone: () => void; denied: string | null; title?: string }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -40,7 +41,7 @@ function SignIn({ onDone, denied }: { onDone: () => void; denied: string | null 
   }
   return (
     <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4">
-      <h1 className="text-2xl font-bold tracking-tight">VexaOs Store admin</h1>
+      <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
       <p className="mt-1 text-sm text-slate-600">Sign in with your VexaOs account. Only people on the store&apos;s admin list get in.</p>
       {denied && <p role="alert" className="mt-4 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">{denied}</p>}
       <form onSubmit={submit} className="mt-6 space-y-3">
@@ -103,6 +104,7 @@ export default function StoreAdmin() {
         </div>
         <div className="flex items-center gap-2">
           <Link href="/admin/fleet" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Fleet</Link>
+          {me.role === 'owner' && <Link href="/admin/business-solutions/leads" className="text-sm font-semibold text-blue-700 hover:text-blue-900">Leads</Link>}
           <a href={storeHref} target="_blank" rel="noopener" className="hidden text-sm font-semibold text-blue-700 hover:text-blue-900 sm:inline">View store</a>
           <button type="button" onClick={async () => { await adminClient().auth.signOut(); setMe(null); setState('signed-out'); }} className={`${BTN_QUIET} !h-10 !px-3`} aria-label="Sign out">
             <LogOut className="h-4 w-4" aria-hidden="true" /><span className="hidden sm:inline">Sign out</span>

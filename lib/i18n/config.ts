@@ -96,10 +96,21 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
 export const isLocale = (v: string | undefined | null): v is Locale =>
   !!v && (LOCALES as readonly string[]).includes(v);
 
-/** English lives at the root; every other locale is prefixed. */
+/**
+ * Pages that exist in English only (the development services pages). They have one URL, with no locale
+ * prefix and no hreflang, and the middleware never moves a visitor from them to another language.
+ */
+export const ENGLISH_ONLY = ['/services', '/development-partnership', '/agency-partners', '/portfolio', '/business-solutions', '/consultation', '/our-work', '/privacy'] as const;
+/** `path` has no locale prefix (see stripLocale). A query or hash is allowed. */
+export const isEnglishOnly = (path: string): boolean => {
+  const bare = path.split(/[?#]/)[0];
+  return ENGLISH_ONLY.some((p) => bare === p || bare.startsWith(`${p}/`));
+};
+
+/** English lives at the root; every other locale is prefixed, except for English-only pages. */
 export function localePath(locale: Locale, path: string): string {
   if (!path.startsWith('/') || path.startsWith('//')) return path; // external, mailto, hash
-  if (locale === DEFAULT_LOCALE) return path;
+  if (locale === DEFAULT_LOCALE || isEnglishOnly(path)) return path;
   return path === '/' ? `/${locale}` : `/${locale}${path}`;
 }
 

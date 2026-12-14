@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Mail, MapPin } from 'lucide-react';
@@ -397,7 +398,7 @@ function CTABand({ ctx, title, body }: { ctx: Ctx; title: string; body: string }
 }
 
 /** Renders a whole page from its content: hero, sections, closing call to action. */
-export default function PageView({ locale, c, page, placement, home = false, locateNode = null }: { locale: Locale; c: Content; page: Page; placement: string; home?: boolean; locateNode?: LocateNodeLink | null }) {
+export default function PageView({ locale, c, page, placement, home = false, locateNode = null, afterHero, beforeCta }: { locale: Locale; c: Content; page: Page; placement: string; home?: boolean; afterHero?: ReactNode; beforeCta?: ReactNode; locateNode?: LocateNodeLink | null }) {
   const ctx: Ctx = { locale, c, placement, locateNode };
   const { hero } = page;
   return (
@@ -436,9 +437,13 @@ export default function PageView({ locale, c, page, placement, home = false, loc
         </div>
       </section>
 
+      {afterHero}
+
       {page.sections.map((s, i) => (
         <SectionView key={i} s={s} ctx={ctx} first={i === 0} />
       ))}
+
+      {beforeCta}
 
       {page.cta !== false && (
         <CTABand ctx={ctx} title={page.cta?.title ?? c.common.cta.title} body={page.cta?.body ?? c.common.cta.body} />

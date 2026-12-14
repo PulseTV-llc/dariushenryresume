@@ -4,6 +4,7 @@ import type { Content } from '@/lib/i18n/content';
 import { formatYear } from '@/lib/i18n/format';
 import { INDUSTRIES, PRODUCTS, RESTAURANT_OS_HREF, industryHref, productHref } from '@/lib/site';
 import type { LocateNodeLink } from '@/lib/locate-node/nav';
+import { AGENCY_PATH, COMMERCIAL_CLEANING, CONSULTATION, PARTNERSHIP_PATH, PORTFOLIO, PRIVACY, SERVICES_PATH } from '@/lib/business/routes';
 import VexaLogo from './VexaLogo';
 import RegionContacts from './RegionContacts';
 import { ContactLines } from './PageView';
@@ -11,7 +12,7 @@ import { ContactLines } from './PageView';
 export default function SiteFooter({ locale, c, locateNode = null }: { locale: Locale; c: Content; locateNode?: LocateNodeLink | null }) {
   const { nav, footer, language } = c.common;
   const L = (p: string) => localePath(locale, p);
-  const columns: { title: string; links: { href: string; label: string; badge?: string; localized?: boolean }[] }[] = [
+  const columns: { title: string; lang?: string; links: { href: string; label: string; badge?: string; localized?: boolean }[] }[] = [
     {
       title: nav.platform,
       links: [{ href: '/platform', label: nav.howItWorks }, ...PRODUCTS.map((p) => ({ href: productHref(p.slug), label: c.catalog.products[p.slug].short, badge: p.status === 'available' ? undefined : c.common.status[p.status] })),
@@ -22,6 +23,18 @@ export default function SiteFooter({ locale, c, locateNode = null }: { locale: L
       links: [
         ...INDUSTRIES.map((i) => ({ href: industryHref(i.slug), label: c.catalog.industries[i.slug].short })),
         { href: RESTAURANT_OS_HREF, label: c.catalog.restaurantOs.name },
+      ],
+    },
+    {
+      title: 'Software Development',
+      lang: 'en',
+      links: [
+        { href: SERVICES_PATH, label: 'All services' },
+        { href: PARTNERSHIP_PATH, label: 'Development Partnerships' },
+        { href: AGENCY_PATH, label: 'Agency Partners' },
+        { href: PORTFOLIO, label: 'Portfolio' },
+        { href: COMMERCIAL_CLEANING, label: 'Commercial Cleaning' },
+        { href: CONSULTATION, label: 'Free Consultation' },
       ],
     },
     {
@@ -38,7 +51,7 @@ export default function SiteFooter({ locale, c, locateNode = null }: { locale: L
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <VexaLogo size={30} />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-600">
               {c.common.tagline} {footer.blurb}
@@ -47,9 +60,9 @@ export default function SiteFooter({ locale, c, locateNode = null }: { locale: L
             <RegionContacts locale={locale} label={footer.messageUs} className="mt-5" />
           </div>
 
-          <nav aria-label={nav.footer} className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-7">
+          <nav aria-label={nav.footer} className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4 lg:col-span-8">
             {columns.map((col) => (
-              <div key={col.title}>
+              <div key={col.title} lang={col.lang}>
                 <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">{col.title}</h2>
                 <ul className="space-y-2.5">
                   {col.links.map((l) => (
@@ -74,7 +87,7 @@ export default function SiteFooter({ locale, c, locateNode = null }: { locale: L
         )}
 
         <div className="mt-10 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-slate-500">© {formatYear(locale)} VexaOs. {footer.rights}</p>
+          <p className="text-sm text-slate-600">© {formatYear(locale)} VexaOs. {footer.rights} <Link href={PRIVACY} hrefLang="en" lang="en" className="ml-2 underline underline-offset-2 hover:text-blue-700">Privacy</Link></p>
           <ul aria-label={language.label} className="flex flex-wrap gap-x-4 gap-y-1">
             {LOCALES.map((l) => (
               <li key={l}>
